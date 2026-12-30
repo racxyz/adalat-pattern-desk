@@ -30,6 +30,9 @@ jobs:
         run: |
           AGE=99; [ -f live/stats.json ] && AGE=$(python3 -c "import json,datetime as d;print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(json.load(open('live/stats.json'))['checked'])).total_seconds()//3600))")
           if [ "$AGE" -ge 5 ] || [ "${{ github.event_name }}" != schedule ]; then pip install -q duckdb pytz && { command -v pdftotext >/dev/null || sudo apt-get install -yqq poppler-utils; } && timeout 1800 python tools/courts.py live; fi
+      - name: RSS
+        continue-on-error: true
+        run: node tools/rss.mjs live
       - name: live ब्रांच पर रखो
         run: |
           cd live && rm -rf .git && git init -q -b live

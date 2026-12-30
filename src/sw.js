@@ -10,3 +10,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate') { e.respondWith(caches.match('index.html', { cacheName: V }).then((r) => r || fetch(e.request))); return; }
   e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => put(e.request, x))));
 });
+/*ALERT*/
+// इंस्टॉल किए हुए ऐप में ब्राउज़र समय-समय पर यहाँ जगाता है (जहाँ यह सुविधा है)
+const PREF = new URL('__alert', location.href).href, RAWL = 'https://raw.githubusercontent.com/racxyz/adalat-pattern-desk/live/';
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'apd-alert') e.waitUntil(alertRun()); });
+async function alertRun() {
+  const c = await caches.open(RT), r = await c.match(PREF), p = r && (await r.json()); if (!p || !p.on) return;
+  const g = (f) => fetch(RAWL + f + '?t=' + Math.floor(Date.now() / 3e5)).then((x) => (x.ok ? x.json() : null)).catch(() => null), d = await Promise.all([g('feed.json'), g('orders.json')]), l = alScan(p, d[0], d[1], p.sent || p.since); if (!l.length) return;
+  p.sent = l.reduce((m, x) => (x.i.f > m ? x.i.f : m), ''); await c.put(PREF, new Response(JSON.stringify(p)));
+  const n = alNote(l, p.hi); await self.registration.showNotification(n[0], { body: n[1], icon: 'icons/192.png', badge: 'icons/192.png', tag: 'apd', renotify: true, data: { u: './#/alerts' } });
+}
+self.addEventListener('notificationclick', (e) => { e.notification.close(); const u = new URL((e.notification.data && e.notification.data.u) || './', location.href).href; e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => { const w = l.find((x) => x.url.indexOf(new URL('./', location.href).href) === 0); return w ? w.focus().then((x) => x && x.postMessage({ go: 'alerts' })) : self.clients.openWindow(u); })); });

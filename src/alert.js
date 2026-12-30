@@ -1,0 +1,5 @@
+/* सूचना का मिलान: पेज और service worker दोनों में यही चलता है */
+const alText = (i) => [i.t, i.no, i.j, i.n, i.s].filter(Boolean).join(' ').toLowerCase();
+const alHit = (p, i) => { const x = alText(i); for (const w of p.words || []) if (w && x.indexOf(w.toLowerCase()) > -1) return w; const hc = i.h && i.h !== 'SC'; for (const k of p.topics || []) if (k === 'co' ? (i.c || []).length : k === 'SC' ? i.h === 'SC' : k === 'hc' ? hc && (i.k || []).length : !hc && (i.k || []).indexOf(k) > -1) return k; return ''; };
+const alScan = (p, feed, orders, since) => { const o = []; [[feed, 'news'], [orders, 'order']].forEach((z) => ((z[0] && z[0].items) || []).forEach((i) => { if (!(i.f > since)) return; const w = alHit(p, i); if (w) o.push({ z: z[1], i, w }); })); return o.sort((a, b) => (a.i.f + a.i.d < b.i.f + b.i.d ? 1 : -1)); };
+const alNote = (l, hi) => { const n = l.length, t = (x) => (x.i.t || x.i.no || x.i.n || '').slice(0, 90); return [n === 1 ? (hi ? 'आपके काम की नई चीज़' : 'New for you') : hi ? n + ' नई चीज़ें आपके विषय पर' : n + ' new items on your subjects', l.slice(0, 3).map(t).join('\n')]; };

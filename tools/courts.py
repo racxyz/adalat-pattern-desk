@@ -93,7 +93,7 @@ def main(out):
         dc = [x[0] for x in c.execute(f'DESCRIBE SELECT * FROM {dp}').fetchall()]; ac = [x for x in dc if re.search(r'act|section', x, re.I)]; det['columns'] = ac
         if ac and 'cnr' in dc:
             ax = "upper(concat_ws(' | '," + ','.join(f'cast("{x}" AS VARCHAR)' for x in ac) + '))'
-            c.execute(f"CREATE TABLE a AS SELECT DISTINCT cnr, regexp_matches(x, 'ATROCIT|SCHEDULED CASTES? AND (THE )?SCHEDULED TRIBES?|SC\\s*[/&-]\\s*ST') s, regexp_matches(x, 'DEFAMAT') f, regexp_matches(x, 'UNTOUCHAB|MANUAL SCAVENG|PROTECTION OF CIVIL RIGHTS') u FROM (SELECT cnr, {ax} x FROM {dp}) WHERE s OR f OR u")
+            c.execute(f"CREATE TABLE a AS SELECT DISTINCT cnr, regexp_matches(x, 'ATROCIT|SCHEDULED CASTES? AND (THE )?SCHEDULED TRIBES?|SC\\s*[/&-]\\s*ST') s, regexp_matches(x, 'DEFAMAT|PENAL CODE[^|;]{{0,60}}\\b(499|500)\\b|NYAYA SANHITA[^|;]{{0,60}}\\b356\\b') f, regexp_matches(x, 'UNTOUCHAB|MANUAL SCAVENG|PROTECTION OF CIVIL RIGHTS') u FROM (SELECT cnr, {ax} x FROM {dp}) WHERE s OR f OR u")
             for col, k in (('s', 'scst'), ('f', 'defam'), ('u', 'untouch')): c.execute(f"UPDATE t SET {k} = true WHERE cnr IN (SELECT cnr FROM a WHERE {col})")
             det['n'] = c.execute('SELECT count(*) FROM a').fetchone()[0]
     except Exception as e: det['error'] = str(e)[:300]

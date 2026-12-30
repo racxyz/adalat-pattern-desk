@@ -56,7 +56,7 @@ SE={
 'S06':("Shajan Skaria v. Kerala","J.B. Pardiwala, Manoj Misra","It is an offence only if the insult is because of caste and meant to humiliate.","Law's reach narrowed","How does the FIR record caste intent?"),
 'S07':("Victim 'X' v. Bihar","Vikram Nath, Sandeep Mehta","Cancelled bail because the High Court had not heard the victim.","Victims' protection strengthened","Was the victim told before bail was heard?"),
 'S08':("Kiran v. Rajkumar Jain","B.R. Gavai, K. Vinod Chandran, N.V. Anjaria","Abuse outside a house was in public view. Cancelled anticipatory bail.","Victims' protection strengthened","Did a High Court still grant anticipatory bail?"),
-'S09':("Order in case no. 40789/2025","J.B. Pardiwala, Alok Aradhe","Proceedings ended because the FIR and chargesheet alleged no caste insult.","Law's reach narrowed","Why did the police leave the caste words out of the FIR?"),
+'S09':("Keshaw Mahto v. Bihar","J.B. Pardiwala, Alok Aradhe","Proceedings ended because the FIR and chargesheet alleged no caste insult.","Law's reach narrowed","Why did the police leave the caste words out of the FIR?"),
 'S10':("Gunjan v. Delhi","Prashant Kumar Mishra, N.V. Anjaria","Charges dropped for abuse inside a private home that outsiders could not see or hear.","Law's reach narrowed","How many such cases are trial courts now closing?"),
 'S11':("Ramkrishna Chauhan v. Uttar Pradesh","Vikram Nath, Sandeep Mehta","Proceedings ended: a closed room, and no exact words in the FIR.","Law's reach narrowed","Were the exact words recorded in the complaint?"),
 'S12':("Punjab v. Davinder Singh","Seven judges, 6 to 1","States may create sub-groups within Scheduled Castes and Tribes.","Policy changed","Which states have done it, and who gained?"),

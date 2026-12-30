@@ -172,3 +172,6 @@ label.btn{cursor:pointer;position:relative}label.btn:focus-within{outline:2px so
 @media(max-width:1000px){.nd{position:absolute;top:5px;inset-inline-start:60%;margin:0;width:9px;height:9px}}
 @media(max-width:700px){.ol,[dir=rtl] .ol{padding:0 18px 13px;margin-top:-8px}.lw{grid-template-columns:minmax(0,1fr)}.ideas.gr{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-auto-columns:auto;overflow:visible;margin-inline:0;padding-inline:0}.pad{padding:16px 16px 40px}}
 .pad .blk{margin-top:26px}.dh .mini.q{border-color:var(--line);color:var(--ink);min-height:44px}
+.bell{position:relative}.bell b{position:absolute;top:-5px;inset-inline-end:-5px;background:#c21f2a;color:#fff;font:600 12px/1 var(--b);padding:4px 6px;border-radius:9px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:26px}.how h2{font-size:21px}.how .card{display:flex;flex-direction:column;align-items:flex-start}.how .btn{margin-top:auto}
+@media(max-width:420px){.top{gap:5px}.top .ic{min-width:42px;padding:0 8px}.find{padding:8px 10px}}
