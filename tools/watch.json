@@ -1,0 +1,38 @@
+{
+  "companies": [
+    {"id": "adani", "news": "adani|अदाणी|अडानी|अडाणी", "party": "\\bADANI (ENTERPRISES|PORTS?|POWER|GREEN|TRANSMISSION|ENERGY|TOTAL|GAS|AIRPORT|WILMAR|ELECTRICITY|CEMENT|INFRA|PROPERTIES|HARBOUR|HOSPITALS|ROAD|KRISHNAPATNAM|VIZHINJAM)"},
+    {"id": "ambani", "news": "ambani|reliance|अंबानी|रिलायंस", "party": "\\bRELIANCE (INDUSTRIES|INFRASTRUCTURE|POWER|COMMUNICATIONS|JIO|RETAIL|CAPITAL)"},
+    {"id": "vedanta", "news": "vedanta (ltd|limited|group|resources)|anil agarwal|वेदांता", "party": "\\bVEDANTA (LTD|LIMITED|RESOURCES|ALUMINIUM)|HINDUSTAN ZINC"},
+    {"id": "patanjali", "news": "patanjali|ramdev|पतंजलि|रामदेव", "party": "\\bPATANJALI (AYURVED|FOODS)"},
+    {"id": "indiabulls", "news": "indiabulls|gehlaut|इंडियाबुल्स", "party": "\\bINDIABULLS"},
+    {"id": "zee", "news": "zee entertainment|zee media|ज़ी एंटरटेनमेंट", "party": "\\bZEE (ENTERTAINMENT|MEDIA)"}
+  ],
+  "rss": [
+    ["LiveLaw", "https://www.livelaw.in/category/top-stories/google_feeds.xml"],
+    ["LiveLaw हिंदी", "https://hindi.livelaw.in/category/top-stories/google_feeds.xml"],
+    ["Bar and Bench", "https://www.barandbench.com/feed"],
+    ["Verdictum", "https://www.verdictum.in/category/court-updates/google_feeds.xml"],
+    ["LawBeat", "https://lawbeat.in/google_feeds.xml"],
+    ["Scroll", "https://scroll.in/feed"],
+    ["Scroll", "https://feeds.feedburner.com/ScrollinArticles.rss"],
+    ["The Wire", "https://thewire.in/rss"],
+    ["Newslaundry", "https://www.newslaundry.com/stories.rss"],
+    ["The News Minute", "https://www.thenewsminute.com/feed"],
+    ["द मूकनायक", "https://www.themooknayak.com/feed"],
+    ["The Mooknayak", "https://en.themooknayak.com/feed"],
+    ["Internet Freedom Foundation", "https://internetfreedom.in/rss/"],
+    ["Free Speech Collective", "https://freespeechcollective.in/feed/"],
+    ["Alt News", "https://www.altnews.in/feed/"],
+    ["The Leaflet", "https://theleaflet.in/feed"],
+    ["Supreme Court Observer", "https://www.scobserver.in/feed/"],
+    ["SCC Online", "https://www.scconline.com/blog/feed/"],
+    ["Sabrang India", "https://sabrangindia.in/feed/"],
+    ["Maktoob", "https://maktoobmedia.com/feed/"]
+  ],
+  "gdelt": [
+    "(defamation OR \"gag order\") (journalist OR adani OR ambani OR company) sourcecountry:IN",
+    "(dalit OR \"atrocities act\" OR casteist) (court OR police OR fir) sourcecountry:IN",
+    "मानहानि sourcecountry:IN",
+    "दलित sourcecountry:IN"
+  ]
+}
