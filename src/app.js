@@ -55,7 +55,7 @@ function merge() {
 }
 const NAMES = {};
 const evText = (v) => [v.ev_order === 'yes' && L2('मूल आदेश या नोटिस देखा', 'saw the original order or notice'), v.url2 && L2('दो अलग स्रोत', 'two separate sources'), v.ev_sides === 'yes' && L2('सभी पक्षों से बात', 'asked all sides'), v.ev_status === 'yes' && L2('ताज़ा स्थिति देखी', 'checked latest status')].filter(Boolean).join(', ');
-const doneAt = (u) => { const k = (u || '').split(/[?#]/)[0]; const a = D.cases.find((r) => r.url.split(/[?#]/)[0] === k || (r.v && (r.v.url2 || '').split(/[?#]/)[0] === k)); if (a) return a.id; const c = D.caste.find((r) => r.url.split(/[?#]/)[0] === k || (r.url2 || '').split(/[?#]/)[0] === k); return c && c.id; };
+const doneAt = (u) => { if (/ecourts\.gov\.in/.test(u)) return ''; const k = (u || '').split(/[?#]/)[0]; const a = D.cases.find((r) => r.url.split(/[?#]/)[0] === k || (r.v && (r.v.url2 || '').split(/[?#]/)[0] === k)); if (a) return a.id; const c = D.caste.find((r) => r.url.split(/[?#]/)[0] === k || (r.url2 || '').split(/[?#]/)[0] === k); return c && c.id; };
 
 /* ---- पैटर्न ---- */
 const WHY = {
@@ -251,7 +251,7 @@ function guess(i) {
   f.path = /notice|नोटिस/i.test(x) ? 'v_notice' : /police|fir\b|arrest|पुलिस|गिरफ/i.test(x) ? 'v_police' : 'v_court';
   if (f.kind === 'caste') f.ctype = /certificate|प्रमाण/i.test(x) ? 'cert' : i.k.indexOf('quota') > -1 && i.k.indexOf('caste') < 0 ? 'quota' : /untouch|छुआछूत/i.test(x) ? 'untouch' : /slur|जातिसूचक/i.test(x) ? 'slur' : /kill|murder|beat|attack|assault|rape|हत्या|पीट|हमला|मार/i.test(x) ? 'violence' : 'harass';
   if (/supreme court|सुप्रीम कोर्ट/i.test(x)) f.court = 'सुप्रीम कोर्ट';
-  if (i.ord) { f.order = i.ord.u; f.court = i.ord.h === 'SC' ? 'सुप्रीम कोर्ट' : hcBy(i.ord.h).hi + ' हाई कोर्ट'; const h = hcBy(i.ord.h); if (h && h.st.length === 1) f.state = h.st[0]; }
+  if (i.ord) { f.order = i.ord.u || ''; const h = hcKey(i.ord.h); f.court = h ? h.hi + ' हाई कोर्ट' : 'सुप्रीम कोर्ट'; f.judge = i.ord.j; if (!i.ord.u) f.said = 'केस ' + i.t + '. '; if (h && h.st.length === 1) f.state = h.st[0]; }
   return f;
 }
 function fromCase(id) {
@@ -329,7 +329,7 @@ function globalSearch(q) {
   const a = D.cases.filter((r) => r._q.indexOf(q) > -1).slice(0, 8), b = D.sc.filter((r) => r._q.indexOf(q) > -1).slice(0, 5), c = (feed ? feed.items : []).filter((i) => (i.t + ' ' + i.s).toLowerCase().indexOf(q) > -1).slice(0, 8);
   const ca = D.caste.filter((v) => (v.to + ' ' + v.said + ' ' + v.outcome + ' ' + val(v.state)).toLowerCase().indexOf(q) > -1).slice(0, 5);
   const sec = (h, l) => (l.length ? `<h3 style="margin:14px 0 6px">${esc(h)}</h3><div class="list">${l.join('')}</div>` : '');
-  box.innerHTML = sec(t('cases'), a.map((r) => `<button class="row" data-act="case" data-id="${r.id}"><h3>${ctitle(r)}</h3><span class="mut sm">${esc(when(r.iso))} · ${esc(C(r).court)}</span></button>`)) + sec(t('justice'), ca.map(casteRow)) + sec(t('t_sc'), b.map((r) => `<button class="row" data-act="sc" data-id="${r.id}"><h3>${esc(L2(r.hi, r.en).c)}</h3><span class="mut sm">${esc(L2(r.hi, r.en).h)}</span></button>`)) + sec(t('orders'), (orders ? orders.items : []).filter((i) => (i.t + ' ' + i.no).toLowerCase().indexOf(q) > -1).slice(0, 6).map(ordItem)) + sec(t('law'), D.law.filter((l) => (l.hi + l.en + l.th + l.te).toLowerCase().indexOf(q) > -1).slice(0, 5).map((l) => `<button class="row" data-act="law" data-id="${l.id}"><h3>${esc(L2(l.hi, l.en))}</h3></button>`)) + sec(t('news'), c.map(news)) || `<p class="empty">${esc(t('none'))}</p>`;
+  box.innerHTML = sec(t('cases'), a.map((r) => `<button class="row" data-act="case" data-id="${r.id}"><h3>${ctitle(r)}</h3><span class="mut sm">${esc(when(r.iso))} · ${esc(C(r).court)}</span></button>`)) + sec(t('justice'), ca.map(casteRow)) + sec(t('t_sc'), b.map((r) => `<button class="row" data-act="sc" data-id="${r.id}"><h3>${esc(L2(r.hi, r.en).c)}</h3><span class="mut sm">${esc(L2(r.hi, r.en).h)}</span></button>`)) + sec(t('orders'), (orders ? orders.items : []).filter((i) => ((i.t || '') + ' ' + i.no + ' ' + (i.n || '') + ' ' + i.j).toLowerCase().indexOf(q) > -1).slice(0, 6).map(ordItem)) + sec(t('law'), D.law.filter((l) => (l.hi + l.en + l.th + l.te).toLowerCase().indexOf(q) > -1).slice(0, 5).map((l) => `<button class="row" data-act="law" data-id="${l.id}"><h3>${esc(L2(l.hi, l.en))}</h3></button>`)) + sec(t('news'), c.map(news)) || `<p class="empty">${esc(t('none'))}</p>`;
 }
 function openRTI() {
   const hi = `सेवा में,\nजन सूचना अधिकारी,\n[विभाग या कार्यालय का नाम]\n\nविषय: सूचना का अधिकार अधिनियम, 2005 की धारा 6(1) के तहत आवेदन\n\nकृपया 1 जनवरी 2025 से अब तक की यह सूचना दें:\n1. IT एक्ट की धारा 79(3)(b) के तहत सोशल मीडिया मंचों को भेजे गए नोटिसों की महीनेवार संख्या।\n2. इनमें से कितने नोटिस किसी कंपनी या उसके प्रतिनिधि की शिकायत पर भेजे गए।\n3. कितने नोटिसों में FIR संख्या या अदालत का आदेश दर्ज था।\n4. इन नोटिसों की प्रतियाँ, जहाँ ज़रूरी हो निजी जानकारी हटाकर।\n\nअगर सूचना किसी और कार्यालय में है, तो धारा 6(3) के तहत आवेदन वहाँ भेज दें।\n\nनाम:\nपता:\nतारीख:`;
@@ -346,7 +346,7 @@ const dark = () => document.documentElement.dataset.theme === 'dark';
 function shell() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
   const n = freshN(), nav = ['home', 'courts', 'cases', 'explore', 'justice', 'file'];
-  $('#rail').innerHTML = `<a class="brand" href="#/home">${LOGO}<span translate="no">${L2('अदालत पैटर्न डेस्क', 'Adalat Pattern Desk')}</span></a>${nav.map((k) => `<button class="nav" data-act="go" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${svg(k)}<span>${esc(t(k))}</span>${k === 'courts' && isLive(orders && orders.checked) ? '<i class="nd"></i>' : ''}${k === 'home' && n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`).join('')}<p class="by">${byline()}</p>`;
+  $('#rail').innerHTML = `<a class="brand" href="#/home">${LOGO}<span translate="no">${L2('अदालत पैटर्न डेस्क', 'Adalat Pattern Desk')}</span></a>${nav.map((k) => `<button class="nav" data-act="go" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${svg(k)}<span>${esc(t(k))}</span>${k === 'courts' && isLive(feed && feed.checked) ? '<i class="nd"></i>' : ''}${k === 'home' && n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`).join('')}<p class="by">${byline()}</p>`;
   $('#top').innerHTML = `<a class="mb" href="#/home" aria-label="${L2('अदालत पैटर्न डेस्क', 'Adalat Pattern Desk')}">${LOGO}</a><button class="find" data-act="search">${svg('search')}<span>${esc(t('search'))}</span></button>${deferred ? `<button class="ic" data-act="install">${esc(t('install'))}</button>` : ''}<button class="ic langb" data-act="langs" aria-label="${esc(t('lang'))}" translate="no">${LANGS[lang]}</button><button class="ic" data-act="theme" aria-label="${L2('हल्का या गहरा रंग', 'Light or dark')}">${svg('sun')}</button>`;
   $('#off').hidden = navigator.onLine !== false; $('#off').textContent = t('offline');
 }

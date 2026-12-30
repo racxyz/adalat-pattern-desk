@@ -22,9 +22,6 @@ jobs:
         run: |
           mkdir -p live
           git fetch --depth 1 origin live && git archive FETCH_HEAD | tar -x -C live || echo "पहली बार"
-      - name: अदालती आदेश
-        continue-on-error: true
-        run: node tools/orders.test.mjs && node tools/orders.mjs live
       - name: ख़बरें
         continue-on-error: true
         run: node tools/update.mjs live
@@ -32,7 +29,7 @@ jobs:
         continue-on-error: true
         run: |
           AGE=99; [ -f live/stats.json ] && AGE=$(python3 -c "import json,datetime as d;print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(json.load(open('live/stats.json'))['checked'])).total_seconds()//3600))")
-          if [ "$AGE" -ge 20 ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then pip install -q duckdb pytz && timeout 1800 python tools/courts.py live; fi
+          if [ "$AGE" -ge 5 ] || [ "${{ github.event_name }}" != schedule ]; then pip install -q duckdb pytz && { command -v pdftotext >/dev/null || sudo apt-get install -yqq poppler-utils; } && timeout 1800 python tools/courts.py live; fi
       - name: live ब्रांच पर रखो
         run: |
           cd live && rm -rf .git && git init -q -b live
