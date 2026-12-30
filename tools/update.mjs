@@ -12,6 +12,8 @@ const T = {
   caste: re('\\bdalit|caste|sc/st|sc-st|scheduled caste|atrocities act|untouchab|manual scaveng|दलित|जातिगत|जातिसूचक|जातीय|छुआछूत|अनुसूचित जाति|एससी[-/ ]?एसटी|बहुजन'),
   quota: re('\\breservation (in|for|quota|policy|benefit)|\\bquota\\b|creamy layer|sub-classification|caste certificate|आरक्षण|जाति प्रमाण|क्रीमी लेयर'),
 };
+// महिला आरक्षण की राजनीतिक ख़बर को जाति-आरक्षण में नहीं गिनना
+const topicsOf = (s) => Object.keys(T).filter((k) => T[k].test(s) && (k !== 'quota' || !/women|महिला|नारी/i.test(s) || /sc\/st|dalit|caste|\bobc|दलित|जाति|ओबीसी|पिछड़|court|कोर्ट/i.test(s)));
 const SC = re('supreme court|सुप्रीम कोर्ट|सर्वोच्च न्यायालय'), HC = re('high court|हाई ?कोर्ट|उच्च न्यायालय');
 const ent = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const clean = (s) => String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&(\w+);/g, (m, e) => ent[e] ?? m).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -34,13 +36,13 @@ const items = [];
 for (const x of found) {
   if (!x.title || !/^https?:\/\//.test(x.url)) continue;
   const d = new Date(x.date); if (isNaN(d) || d > +now + DAY || now - d > KEEP) continue;
-  const topics = Object.keys(T).filter((k) => T[k].test(x.title));
+  const topics = topicsOf(x.title);
   if (!topics.length) continue;
   items.push({ t: x.title.slice(0, 240), u: x.url, s: x.src, d: d.toISOString(), k: topics, c: W.companies.filter((c) => re(c.news).test(x.title)).map((c) => c.id), l: SC.test(x.title) ? 'SC' : HC.test(x.title) ? 'HC' : '', f: now.toISOString() });
 }
 const key = (s) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().slice(0, 90);
 const seen = new Set(), all = [];
-for (const i of [...old.items, ...items]) { i.k = Object.keys(T).filter((k) => T[k].test(i.t)); if (!i.k.length) continue; const a = key(i.t), b = i.u.split(/[?#]/)[0]; if (seen.has(a) || seen.has(b)) continue; seen.add(a); seen.add(b); if (now - new Date(i.d) < KEEP) all.push(i); }
+for (const i of [...old.items, ...items]) { i.k = topicsOf(i.t); if (!i.k.length) continue; const a = key(i.t), b = i.u.split(/[?#]/)[0]; if (seen.has(a) || seen.has(b)) continue; seen.add(a); seen.add(b); if (now - new Date(i.d) < KEEP) all.push(i); }
 all.sort((a, b) => (a.d < b.d ? 1 : -1));
 const out = all.slice(0, CAP), fresh = out.filter((i) => i.f === now.toISOString()).length;
 fs.writeFileSync(OUT + '/feed.json', JSON.stringify({ checked: now.toISOString(), changed: fresh || !old.changed ? now.toISOString() : old.changed, fresh, status, items: out }));
