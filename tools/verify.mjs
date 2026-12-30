@@ -5,7 +5,7 @@ export const ENUM = {
   exparte: ['yes', 'no', 'unknown', ''], result: ['ongoing', 'restrained', 'lifted', 'settled', 'convicted', 'relief', 'notice', 'dismissed', ''], upper: ['relief', 'norelief', ''],
   ctype: ['violence', 'slur', 'harass', 'untouch', 'quota', 'cert', ''], stage: ['nofir', 'fir', 'charge', 'trial', 'convicted', 'acquitted', 'closed', ''],
 };
-const MAX = { said: 700, outcome: 400, who: 120, to: 160, court: 140, judge: 160, people: 400, firm: 80, src: 60, state: 40, id: 12, url: 500, url2: 500, date: 10 };
+const MAX = { said: 700, outcome: 400, who: 120, to: 160, court: 140, judge: 160, people: 400, firm: 80, src: 60, state: 40, id: 12, url: 500, url2: 500, order: 500, date: 10 };
 const KEYS = new Set([...Object.keys(ENUM), ...Object.keys(MAX), 'ev_order', 'ev_sides', 'ev_status']);
 export function parse(body) {
   const o = {};
@@ -27,6 +27,7 @@ export function check(o, today) {
   if (o.kind === 'caste') for (const k of ['ctype', 'stage', 'state']) if (!o[k]) e.push(`"${k}" ख़ाली है`);
   if (!web(o.url)) e.push('स्रोत का लिंक सही नहीं है');
   if (o.url2 && !web(o.url2)) e.push('दूसरे स्रोत का लिंक सही नहीं है');
+  if (o.order && !web(o.order)) e.push('आदेश का लिंक सही नहीं है');
   if (o.ev_order !== 'yes' && !(web(o.url2) && web(o.url) && new URL(o.url2).hostname.replace(/^www\./, '') !== new URL(o.url).hostname.replace(/^www\./, ''))) e.push('मूल आदेश/नोटिस की प्रति, या दो अलग संस्थानों के स्रोत ज़रूरी हैं');
   return e;
 }
@@ -34,7 +35,7 @@ export function apply(list, o, meta) {
   if (o.act === 'remove') return /^V/.test(o.id) ? list.filter((r) => r.id !== o.id) : [...list.filter((r) => r.id !== o.id), { id: o.id, removed: true, on: meta.on, by: meta.by, n: meta.n }];
   const r = { id: o.id || 'V' + meta.n };
   for (const k of KEYS) if (!['id', 'act'].includes(k) && o[k]) r[k] = o[k];
-  r.url = web(o.url); if (o.url2) r.url2 = web(o.url2); r.src = o.src || new URL(r.url).hostname.replace(/^www\./, '');
+  r.url = web(o.url); if (o.url2) r.url2 = web(o.url2); if (o.order) r.order = web(o.order); r.src = o.src || new URL(r.url).hostname.replace(/^www\./, '');
   Object.assign(r, { on: meta.on, by: meta.by, n: meta.n });
   return [...list.filter((x) => x.id !== r.id), r];
 }

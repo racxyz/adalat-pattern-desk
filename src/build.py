@@ -3,7 +3,8 @@ import json,glob,hashlib,subprocess,sys,re,os
 for f in('lang.py','data.py'):subprocess.run([sys.executable,'src/'+f],check=True)
 esb=os.environ.get('ESBUILD','npx esbuild')
 def mini(p,extra=''):return subprocess.run(f'{esb} {p} --minify --charset=utf8 {extra}',shell=True,check=True,capture_output=True,text=True).stdout
-open('app.js','w',encoding='utf-8').write(mini('src/app.js','--target=es2018'))
+both=open('src/app.js',encoding='utf-8').read()+'\n'+open('src/more.js',encoding='utf-8').read()
+open('app.js','w',encoding='utf-8').write(subprocess.run(f'{esb} --minify --charset=utf8 --target=es2018',shell=True,check=True,capture_output=True,text=True,input=both).stdout)
 css=mini('src/app.css','--target=chrome80,safari13.1,firefox78')
 def face(fam,file,w,rng):return f"@font-face{{font-family:'{fam}';src:url(fonts/{file}) format('woff2');font-weight:{w};font-display:swap;unicode-range:{rng}}}"
 LAT='U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+20B9'

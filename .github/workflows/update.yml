@@ -1,7 +1,7 @@
 name: ताज़ी जानकारी
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -13,7 +13,7 @@ concurrency: { group: live, cancel-in-progress: false }
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,15 +22,17 @@ jobs:
         run: |
           mkdir -p live
           git fetch --depth 1 origin live && git archive FETCH_HEAD | tar -x -C live || echo "पहली बार"
+      - name: अदालती आदेश
+        continue-on-error: true
+        run: node tools/orders.test.mjs && node tools/orders.mjs live
       - name: ख़बरें
+        continue-on-error: true
         run: node tools/update.mjs live
       - name: हाई कोर्ट डेटासेट
         continue-on-error: true
         run: |
-          H=$(date -u +%H)
-          if [ ! -f live/courts.json ] || [ "$H" -lt 3 ] || [ "${{ github.event_name }}" != schedule ]; then
-            pip install -q duckdb pytz && timeout 900 python tools/courts.py live
-          fi
+          AGE=99; [ -f live/stats.json ] && AGE=$(python3 -c "import json,datetime as d;print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(json.load(open('live/stats.json'))['checked'])).total_seconds()//3600))")
+          if [ "$AGE" -ge 20 ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then pip install -q duckdb pytz && timeout 1800 python tools/courts.py live; fi
       - name: live ब्रांच पर रखो
         run: |
           cd live && rm -rf .git && git init -q -b live
