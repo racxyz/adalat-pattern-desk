@@ -3,7 +3,7 @@ const REPO = 'racxyz/adalat-pattern-desk', RAW = 'https://raw.githubusercontent.
 const LANGS = { hi: 'हिन्दी', en: 'English', bn: 'বাংলা', mr: 'मराठी', te: 'తెలుగు', ta: 'தமிழ்', gu: 'ગુજરાતી', ur: 'اردو', kn: 'ಕನ್ನಡ', or: 'ଓଡ଼ିଆ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', as: 'অসমীয়া', ne: 'नेपाली' };
 const MACHINE = { mai: 'मैथिली', gom: 'कोंकणी', sa: 'संस्कृतम्', sd: 'سنڌي', doi: 'डोगरी', brx: 'बड़ो', 'mni-Mtei': 'ꯃꯩꯇꯩꯂꯣꯟ', sat: 'ᱥᱟᱱᱛᱟᱲᱤ', ks: 'کٲشُر' };
 const ICON = {
-  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', courts: '<path d="M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>', bell: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>', cases: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>', explore: '<circle cx="6" cy="7" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.3 6.8l7.3-.6M7 9.2l4 6.6M17 8.2l-4 7.6"/>', justice: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>', file: '<path d="M3 6h6l2 2h10v11H3zM12 8v11"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', sun: '<path d="M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', courts: '<path d="M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>', read: '<path d="M7 3h7l4 4v6M7 3v18h5M14 3v4h4M10 11h4M10 15h2"/><circle cx="16.5" cy="17" r="3"/><path d="M18.7 19.2L21 21.5"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', bell: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>', cases: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>', explore: '<circle cx="6" cy="7" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.3 6.8l7.3-.6M7 9.2l4 6.6M17 8.2l-4 7.6"/>', justice: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>', file: '<path d="M3 6h6l2 2h10v11H3zM12 8v11"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', sun: '<path d="M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const svg = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg>';
 const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="4" width="34" height="40" rx="4" fill="#17402f"/><path d="M27 4h6v40h-6z" fill="#b3222b"/><path d="M25 18l10-1 1 6-10 2z" fill="#e0525b"/><path d="M29 24l-7 14 4-1 5-12M31 24l6 13-4-1-4-12z" fill="#8f1a21"/><path d="M12 13h10M12 19h8" stroke="#a9c2b1" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -97,16 +97,16 @@ const casteRow = (v) => wrap(`<button class="row cs" data-act="case" data-id="${
 const chips = (list, cur, act) => `<div class="chips" role="group">${list.map(([v, k]) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${esc(t(k))}</button>`).join('')}</div>`;
 const select = (id, label, opts, cur) => `<label>${esc(label)}<select class="sel" data-set="${id}">${opts.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
 const uniq = (k) => [...new Set(D.cases.map((r) => r[k]))].filter(Boolean);
-const idea = (p) => `<button class="idea" data-act="idea" data-id="${p.id}"><span class="f"><bdi dir="ltr">${p.n} <small>/ ${p.of}</small></bdi></span><h3>${esc(ptitle(p))}</h3><span class="meter" aria-hidden="true"><i style="width:${Math.round((p.n / p.of) * 100)}%"></i></span></button>`;
+const idea = (p) => `<button class="idea" data-act="idea" data-id="${p.id}"><span class="f"><bdi dir="ltr">${p.n} <small>/ ${p.of}</small></bdi></span><h3>${esc(ptitle(p))}</h3>${ticks(p)}</button>`;
 
 /* ---- पन्ने ---- */
 const V = {
   home() {
-    const ps = patterns(D.cases), a = ps[0], b = ps[1], fr = freshN();
+    const ps = patterns(D.cases), a = ps[0], fr = freshN();
     let items = feed ? feed.items.filter((i) => hidden.indexOf(i.u) < 0) : [];
     if (U.topic) items = items.filter((i) => i.k.indexOf(U.topic) > -1 || i.l === U.topic);
-    return `<section class="cover">${KNOT}<div class="in"><h1>${esc(ptitle(a))}</h1><div class="big"><div><b><bdi dir="ltr">${a.n} / ${a.of}</bdi></b><span>${esc(t('v_court'))}</span></div><div><b>${D.cases.length}</b><span>${esc(t('cases'))}</span></div><div><b>${b.n}</b><span>${esc(b.x)}</span></div></div><p class="note sm">${esc(t('sample'))}</p><div class="acts" style="margin-top:20px"><button class="btn" data-act="idea" data-id="${a.id}">${esc(t('proof'))}</button><button class="btn" data-act="go" data-v="explore">${esc(t('explore'))}</button></div></div></section>
-${liveStrip()}<section class="sec"><div class="head"><h2>${esc(t('ideas'))}</h2></div><div class="ideas">${ps.slice(1).map(idea).join('')}</div></section>
+    return `${hero()}
+${liveStrip()}<section class="sec"><div class="head"><h2>${esc(t('ideas'))}</h2><button class="btn" data-act="go" data-v="explore">${esc(t('explore'))}</button></div><div class="lead2"><button class="idea big" data-act="idea" data-id="${a.id}"><span class="f"><bdi dir="ltr">${a.n} <small>/ ${a.of}</small></bdi></span><h3>${esc(ptitle(a))}</h3>${ticks(a)}<span class="mut sm">${esc(t('sample'))}</span></button><div class="list">${ps.slice(1).map((p) => `<button class="row il" data-act="idea" data-id="${p.id}"><span class="cnt"><bdi dir="ltr">${p.n}<small>/${p.of}</small></bdi></span><h3>${esc(ptitle(p))}</h3>${ticks(p)}</button>`).join('')}</div></div></section>
 <section class="sec" id="news"><div class="head"><h2>${esc(t('news'))} ${isLive(feed && feed.checked) ? dot(feed.checked) : ''}</h2><span class="mut sm" aria-live="polite">${feed ? esc(t('checked', { t: stamp(feed.checked) })) : ''}${fr ? ' <span class="new">' + esc(t('newn', { n: fr })) + '</span>' : ''} <button class="btn" data-act="refresh"${checking ? ' disabled' : ''}>${esc(t(checking ? 'loading' : 'refresh'))}</button></span><p class="mut sm mea">${esc(t('unver'))}</p></div>${chips(TOP, U.topic, 'topic')}<div class="list">${items.length ? items.slice(0, U.more).map(news).join('') : `<p class="empty">${esc(t(!feed ? (feedState === 'loading' ? 'loading' : 'failed') : U.topic ? 'none' : 'nonew'))}</p>`}</div>${items.length > U.more ? `<p style="margin-top:12px"><button class="btn" data-act="more">${esc(t('more'))}</button></p>` : ''}</section>
 ${courtWatch()}${about()}`;
   },
@@ -229,7 +229,7 @@ function openCase(id) {
   open(dh(`<button class="btn${k ? ' p' : ''}" data-act="save" data-id="${id}">${esc(t(k ? 'saved' : 'save'))}</button><button class="btn" data-act="share" data-id="${id}">${esc(t('share'))}</button>${keepBtn('case', id, C(r).who + ' / ' + C(r).to)}`) + `<article class="legal"><h2 id="dt">${ctitle(r)}</h2><p>${esc(c.out)}</p>
 <div class="blk">${st.map((s) => `<div class="step"><span class="m">${esc(when(s.d, 1))}</span>${esc(L2(s.hi, s.en))}</div>`).join('')}</div>
 ${dl([[L2('आदेश की प्रति', 'Order copy'), ordFull(id)], [t('said'), r.st.length ? esc(c.said) : ''], [t('where'), esc(c.court)], [t('judge'), esc(c.judge)], [t('whom'), esc(people(r).join(', '))], [t('route'), esc(val(r.p) + (c.rt ? ' · ' + c.rt : ''))], [t('exparte'), esc(val(r.x))], [L2('रोक से राहत तक, दिन', 'Days from restraint to relief'), gap], [t(r.v ? 'verified' : 'level'), r.v ? stampV(r.v) : esc(c.ev)], [t('source'), src(r) + (r.v && r.v.url2 ? `<br><a href="${safe(r.v.url2)}" target="_blank" rel="noopener">${esc(new URL(r.v.url2).hostname)}</a>` : '')]])}
-${lawBlk(relOf(id))}${k ? `<div class="blk"><label class="fld">${esc(t('note'))}<textarea rows="3" data-note="${id}">${esc(k.note || '')}</textarea></label></div>` : ''}
+${storyBlk(id)}${lawBlk(relOf(id))}${k ? `<div class="blk"><label class="fld">${esc(t('note'))}<textarea rows="3" data-note="${id}">${esc(k.note || '')}</textarea></label></div>` : ''}
 ${tr([c.who + ' v. ' + c.to, c.said, c.out].join('\n\n'), r.v)}
 ${same.length ? `<div class="blk"><h3>${esc(t('web'))}</h3><div class="list" style="margin-top:8px">${same.map((o) => `<button class="row" data-act="case" data-id="${o.id}"><h3>${ctitle(o)}</h3><span class="mut sm">${esc(when(o.iso))}</span></button>`).join('')}</div></div>` : ''}
 ${fixBtns(id)}</article>`, 'sheet', '#/case/' + id);
@@ -238,7 +238,7 @@ const stampV = (v) => `${esc(when(v.on, 1))}, <bdi>@${esc(v.by)}</bdi><br><span 
 const fixBtns = (id) => `<div class="blk acts"><button class="btn" data-act="verify" data-id="${id}">${esc(t('fix'))}</button><button class="btn" data-act="vremove" data-id="${id}">${L2('हटाने का अनुरोध', 'Ask to remove')}</button></div>`;
 function openCaste(id) {
   const v = D.caste.find((x) => x.id === id); if (!v) return;
-  open(dh() + `<article class="legal"><h2>${esc(v.to)}</h2><div class="blk"><div class="step"><span class="m">${esc(when(v.date, 1))}</span>${esc(v.said)}</div><div class="step"><span class="m">${esc(when(v.on, 1))}</span>${esc(v.outcome)}</div></div>${dl([[L2('आदेश की प्रति', 'Order copy'), ordLink(id)], [L2('प्रकार', 'Type'), esc(nm(CT, v.ctype))], [L2('स्थिति', 'Stage'), esc(nm(STG, v.stage))], [t('state'), esc(val(v.state))], [t('where'), esc(v.court || '')], [t('judge'), esc(v.judge || '')], [t('verified'), stampV(v)], [t('source'), src(v) + (v.url2 ? `<br><a href="${safe(v.url2)}" target="_blank" rel="noopener">${esc(new URL(v.url2).hostname)}</a>` : '')]])}${lawBlk(relOf(id))}${tr(v.to + '\n\n' + v.said + '\n\n' + v.outcome, v)}${fixBtns(id)}</article>`, 'sheet', '#/case/' + id);
+  open(dh() + `<article class="legal"><h2>${esc(v.to)}</h2><div class="blk"><div class="step"><span class="m">${esc(when(v.date, 1))}</span>${esc(v.said)}</div><div class="step"><span class="m">${esc(when(v.on, 1))}</span>${esc(v.outcome)}</div></div>${dl([[L2('आदेश की प्रति', 'Order copy'), ordLink(id)], [L2('प्रकार', 'Type'), esc(nm(CT, v.ctype))], [L2('स्थिति', 'Stage'), esc(nm(STG, v.stage))], [t('state'), esc(val(v.state))], [t('where'), esc(v.court || '')], [t('judge'), esc(v.judge || '')], [t('verified'), stampV(v)], [t('source'), src(v) + (v.url2 ? `<br><a href="${safe(v.url2)}" target="_blank" rel="noopener">${esc(new URL(v.url2).hostname)}</a>` : '')]])}${storyBlk(id)}${lawBlk(relOf(id))}${tr(v.to + '\n\n' + v.said + '\n\n' + v.outcome, v)}${fixBtns(id)}</article>`, 'sheet', '#/case/' + id);
 }
 
 /* ---- जाँच का फ़ॉर्म ---- */
@@ -303,7 +303,7 @@ function toIssue(title, body) {
 }
 function openSC(id) {
   const r = D.sc.find((x) => x.id === id); if (!r) return; const c = L2(r.hi, r.en);
-  open(dh(keepBtn('sc', id, c.c)) + `<article class="legal"><h2>${esc(c.c)}</h2><div class="blk"><div class="step"><span class="m">${esc(when(r.iso, 1))}</span>${esc(c.h)}</div></div>${dl([[L2('आदेश की प्रति', 'Order copy'), ordLink(id)], [t('effect'), esc(c.e)], [t('bench'), esc(c.b)], [t('ask'), esc(c.q)], [t('source'), src(r)]])}${lawBlk(relOf(id))}${tr(c.c + '\n\n' + c.h + '\n\n' + c.q)}</article>`);
+  open(dh(keepBtn('sc', id, c.c)) + `<article class="legal"><h2>${esc(c.c)}</h2><div class="blk"><div class="step"><span class="m">${esc(when(r.iso, 1))}</span>${esc(c.h)}</div></div>${dl([[L2('आदेश की प्रति', 'Order copy'), ordLink(id)], [t('effect'), esc(c.e)], [t('bench'), esc(c.b)], [t('ask'), esc(c.q)], [t('source'), src(r)]])}${storyBlk(id)}${lawBlk(relOf(id))}${tr(c.c + '\n\n' + c.h + '\n\n' + c.q)}</article>`);
 }
 const ideaText = (p) => { const w = WHY[p.id]; return [ptitle(p) + ' (' + p.n + '/' + p.of + ')', '', t('ask') + ': ' + L2(w[2], w[3]), t('why_else') + ': ' + L2(w[0], w[1]), '', t('proof') + ':'].concat(p.ids.map((i) => { const r = byId(i), c = C(r); return '- ' + when(r.iso) + ': ' + c.who + ' / ' + c.to + '. ' + c.out + ' (' + r.src + ' ' + r.url + ')'; }), ['', t('before') + ':', '- ' + t('ck1'), '- ' + t('ck2'), '- ' + t('ck3'), '', t('sample')]).join('\n'); };
 let curIdea = null;
@@ -345,12 +345,12 @@ function csv(rows) { const q = (s) => '"' + String(s == null ? '' : s).replace(/
 const dark = () => document.documentElement.dataset.theme === 'dark';
 function shell() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
-  const n = freshN(), nav = ['home', 'courts', 'cases', 'explore', 'justice', 'file'];
-  $('#rail').innerHTML = `<a class="brand" href="#/home">${LOGO}<span translate="no">${L2('अदालत पैटर्न डेस्क', 'Adalat Pattern Desk')}</span></a>${nav.map((k) => `<button class="nav" data-act="go" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${svg(k)}<span>${esc(t(k))}</span>${k === 'courts' && isLive(feed && feed.checked) ? '<i class="nd"></i>' : ''}${k === 'home' && n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`).join('')}<p class="by">${byline()}</p>`;
+  const n = freshN(), nav = ['home', 'courts', 'read', 'cases', 'explore', 'justice', 'file', 'menu'], sub = ['cases', 'justice', 'file', 'guide'].indexOf(view) > -1, AW = agT(agc[lang] ? lang : 'en').w, nl = (k) => (k === 'read' ? AW.read : k === 'menu' ? AW.more : t(k));
+  $('#rail').innerHTML = `<a class="brand" href="#/home">${LOGO}<span translate="no">${L2('अदालत पैटर्न डेस्क', 'Adalat Pattern Desk')}</span></a>${nav.map((k) => `<button class="nav n-${k}${k === 'menu' && sub ? ' sub-on' : ''}" data-act="${k === 'menu' ? 'menu' : 'go'}" data-v="${k}"${k === view ? ' aria-current="page"' : ''}>${svg(k)}<span>${esc(nl(k))}</span>${k === 'courts' && isLive(feed && feed.checked) ? '<i class="nd"></i>' : ''}${k === 'home' && n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`).join('')}<p class="by">${byline()}</p>`;
   $('#top').innerHTML = `<a class="mb" href="#/home" aria-label="${L2('अदालत पैटर्न डेस्क', 'Adalat Pattern Desk')}">${LOGO}</a><button class="find" data-act="search">${svg('search')}<span>${esc(t('search'))}</span></button>${deferred ? `<button class="ic" data-act="install">${esc(t('install'))}</button>` : ''}<button class="ic bell" data-act="alerts" aria-label="${L2('सूचनाएँ', 'Alerts')}">${svg('bell')}${alUnread().length ? `<b>${alUnread().length > 99 ? '99+' : alUnread().length}</b>` : ''}</button><button class="ic langb" data-act="langs" aria-label="${esc(t('lang'))}" translate="no">${LANGS[lang]}</button><button class="ic" data-act="theme" aria-label="${L2('हल्का या गहरा रंग', 'Light or dark')}">${svg('sun')}</button>`;
   $('#off').hidden = navigator.onLine !== false; $('#off').textContent = t('offline');
 }
-function paint(keep) { if (!D) return; const y = scrollY; shell(); $('#view').innerHTML = V[view](); if (keep) scrollTo(0, y); }
+function paint(keep) { if (!D) return; const y = scrollY; shell(); $('#view').innerHTML = V[view](); if (view === 'home') heroPaint(); if (keep) scrollTo(0, y); }
 function go(v, push) { if (!V[v]) v = 'home'; const ch = v !== view; view = v; if (push && ch) history.pushState({}, '', '#/' + v); paint(); if (ch) scrollTo(0, 0); }
 const ACT = {
   verify: openVerify, vlater: () => { readForm(); keep(); shut(); toast(L2('मेरी फ़ाइल में सहेजा', 'Kept in My file')); if (view === 'file') paint(1); }, ddel: (e) => { delete drafts[e.dataset.d]; store.set('drafts', drafts); paint(1); }, hide: (e) => { hidden.push(e.dataset.u); if (hidden.length > 400) hidden.shift(); store.set('hidden', hidden); paint(1); },
@@ -377,7 +377,7 @@ function route() { const h = location.hash.replace(/^#\/?/, '').split('/'); if (
 
 /* ---- भाषा और ताज़ा जानकारी ---- */
 const jget = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(r.status); return r.json(); };
-async function setLang(l) { if (!LANGS[l]) l = 'en'; try { S = l === 'hi' ? HI : l === 'en' ? EN : await jget('lang/' + l + '.json'); lang = l; store.set('lang', l); paint(1); } catch (e) { toast(t('failed')); } }
+async function setLang(l) { if (!LANGS[l]) l = 'en'; try { S = l === 'hi' ? HI : l === 'en' ? EN : await jget('lang/' + l + '.json'); lang = l; await agLoad(l).catch(() => {}); store.set('lang', l); paint(1); } catch (e) { toast(t('failed')); } }
 let last = 0, wantCase = '';
 async function sync(loud) {
   if (checking || (!loud && Date.now() - last < 2.4e5)) return; checking = true; if (loud) paint(1);
@@ -401,7 +401,7 @@ let deferred = null; addEventListener('beforeinstallprompt', (e) => { e.preventD
     const [d, h, e] = await Promise.all([jget('data/desk.json'), jget('lang/hi.json'), jget('lang/en.json')]); D = d; HI = h; EN = e; BASE = d.cases; BASE.forEach((r) => r.pp.forEach((p, i) => { NAMES[p] = r.ppe[i]; })); merge();
     D.sc.forEach((r) => { r._q = Object.keys(r.hi).map((k) => r.hi[k] + ' ' + r.en[k]).join(' ').toLowerCase(); });
     const want = store.get('lang', '') || 'hi'; S = want === 'en' ? EN : HI; lang = want === 'en' ? 'en' : 'hi'; if (want !== 'hi' && want !== 'en') { try { S = await jget('lang/' + want + '.json'); lang = want; } catch (x) { /* */ } }
-    route(); sync();
+    await Promise.all([agLoad('en'), agLoad(lang)].map((x) => x.catch(() => {}))); route(); sync();
   } catch (x) { $('#view').innerHTML = '<p class="card empty">नहीं खुला। इंटरनेट देखकर पेज दोबारा खोलें। / Could not load. Check your connection and reload.</p>'; }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then((r) => { window.__sw = r; const w = (s) => { if (s) s.addEventListener('statechange', () => { if (s.state === 'installed' && navigator.serviceWorker.controller) toast(t('update').split(/[.।۔] ?/)[0], t('update').split(/[.।۔] ?/)[1] || 'OK'); }); }; w(r.installing); r.addEventListener('updatefound', () => w(r.installing)); let once; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!once && window.__had) { once = 1; location.reload(); } }); }).catch(() => {});
   window.__had = !!(navigator.serviceWorker && navigator.serviceWorker.controller);

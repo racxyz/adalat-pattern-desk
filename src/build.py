@@ -1,9 +1,9 @@
 # पूरा ऐप बनाता है: python3 src/build.py (fonts और icons पहले से repo में हैं)
 import json,glob,hashlib,subprocess,sys,re,os
-for f in('lang.py','data.py'):subprocess.run([sys.executable,'src/'+f],check=True)
+for f in('lang.py','angles.py','data.py'):subprocess.run([sys.executable,'src/'+f],check=True)
 esb=os.environ.get('ESBUILD','npx esbuild')
 def mini(p,extra=''):return subprocess.run(f'{esb} {p} --minify --charset=utf8 {extra}',shell=True,check=True,capture_output=True,text=True).stdout
-both=open('src/app.js',encoding='utf-8').read()+'\n'+open('src/alert.js',encoding='utf-8').read()+'\n'+open('src/more.js',encoding='utf-8').read()
+both=open('src/app.js',encoding='utf-8').read()+'\n'+open('src/alert.js',encoding='utf-8').read()+'\n'+open('src/more.js',encoding='utf-8').read()+'\n'+open('src/engine.js',encoding='utf-8').read().split('if (typeof module')[0]+'\n'+open('src/read.js',encoding='utf-8').read()
 open('app.js','w',encoding='utf-8').write(subprocess.run(f'{esb} --minify --charset=utf8 --target=es2018',shell=True,check=True,capture_output=True,text=True,input=both).stdout)
 css=mini('src/app.css','--target=chrome80,safari13.1,firefox78')
 def face(fam,file,w,rng):return f"@font-face{{font-family:'{fam}';src:url(fonts/{file}) format('woff2');font-weight:{w};font-display:swap;unicode-range:{rng}}}"
@@ -21,7 +21,7 @@ open('fonts.css','w').write('\n'.join(fc))
 html=open('src/index.html',encoding='utf-8').read().replace('/*CSS*/',css+'\n'+''.join(fc))
 os.remove('fonts.css')
 open('index.html','w',encoding='utf-8').write(html)
-core=['./','index.html','app.js','manifest.webmanifest','data/desk.json','icons/192.png']+sorted(glob.glob('lang/*.json'))+['fonts/anek-devanagari.woff2','fonts/anek-latin.woff2','fonts/tiro-devanagari.woff2','fonts/tiro-latin.woff2']
+core=['./','index.html','app.js','manifest.webmanifest','data/desk.json','data/angles/hi.json','data/angles/en.json','icons/192.png']+sorted(glob.glob('lang/*.json'))+['fonts/anek-devanagari.woff2','fonts/anek-latin.woff2','fonts/tiro-devanagari.woff2','fonts/tiro-latin.woff2']
 h=hashlib.sha1(b''.join(open(p,'rb').read() for p in core if p!='./')).hexdigest()[:10]
 open('sw.js','w',encoding='utf-8').write(open('src/sw.js',encoding='utf-8').read().replace('/*ALERT*/',open('src/alert.js',encoding='utf-8').read()).replace('__V__',h).replace('__CORE__',json.dumps(core)))
 print(h,len(html),os.path.getsize('app.js'))

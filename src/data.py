@@ -68,5 +68,5 @@ SN={'आंध्र प्रदेश':'Andhra Pradesh','बिहार':'Bih
 yr=[dict(y=r['year'],c=int(r['convicted']),p=int(r['pending']),a=bool(r['approx'])) for r in csv.DictReader(open('data/years.csv',encoding='utf-8'))]
 stt=[dict(hi=r['state'],en=SN[r['state']],n=int(r['cases']),r=float(r['rate'])) for r in csv.DictReader(open('data/states.csv',encoding='utf-8'))]
 import sys;sys.path.insert(0,'src');import more
-json.dump(dict(cases=out,sc=sc,years=yr,states=stt,ord=more.ORD,law=more.LAW,rel=more.REL,odd=more.ODD,hc=more.HC,kit=more.KIT),open('data/desk.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump(dict(cases=out,sc=sc,years=yr,states=stt,ord=more.ORD,law=more.LAW,rel=more.REL,odd=more.ODD,hc=more.HC,kit=more.KIT,src=more.SRC,rul=more.RUL,rules=json.load(open('tools/rules.json',encoding='utf-8'))),open('data/desk.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(len(out),len(sc),len(stt))

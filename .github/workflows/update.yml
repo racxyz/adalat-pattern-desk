@@ -1,7 +1,7 @@
 name: ताज़ी जानकारी
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '13,43 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -41,6 +41,7 @@ jobs:
           git add -A && git commit -q -m "ताज़ी जानकारी $(date -u +%FT%RZ)"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
       - name: शेड्यूल चालू रखो
+        if: github.event_name == 'schedule' && github.event.schedule != ''
         continue-on-error: true
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"
+        run: test "$(date -u +%u%H)" != 100 || gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"

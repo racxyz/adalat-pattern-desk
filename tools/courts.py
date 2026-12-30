@@ -37,6 +37,14 @@ def topics(t):
     if n(r'defamat') >= 4: k.append('defam')
     if n(r'journalist|freedom\s+of\s+(the\s+)?press') >= 4: k.append('press')
     return k
+RULES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.json'), encoding='utf-8'))
+def angles(t):
+    """फ़ैसले के पाठ पर वही नियम जो ऐप में चलते हैं; सबसे साफ़ पाँच।"""
+    t = re.sub(r'\s+', ' ', t); long = len(t) > 15000; o = []
+    for r in RULES:
+        n = sum(1 for _ in re.finditer(r['re'], t, re.I))
+        if n >= (max(2, r['n']) if long else r['n']): o.append((min(n, 9), r['id']))
+    return [i for _, i in sorted(o, key=lambda x: -x[0])[:5]]
 def supreme(c, watch, old, now):
     """सुप्रीम कोर्ट के फ़ैसले: खुले डेटासेट से, सीधे PDF के लिंक के साथ।"""
     since, rows, files = (now - dt.timedelta(days=150)).date(), [], []
@@ -47,7 +55,7 @@ def supreme(c, watch, old, now):
         except Exception as e: print('SC', y, str(e)[:200])
     idx = {}
     for f in files: idx.setdefault(re.sub(r'_EN$', '', re.sub(r'\.pdf$', '', f.rsplit('/', 1)[1], flags=re.I), flags=re.I), f)
-    seen, items, left = {i['id']: i for i in old if i.get('h') == 'SC'}, [], 80
+    seen, items, left = {i['id']: i for i in old if i.get('h') == 'SC'}, [], 160
     for t, j, d, nc, dn, path, pe, re_ in rows:
         ds = str(d or '')[:10]; m = re.match(r'(\d\d)-(\d\d)-(\d{4})', ds)
         if m: ds = f'{m[3]}-{m[2]}-{m[1]}'
@@ -58,13 +66,13 @@ def supreme(c, watch, old, now):
         items.append({'h': 'SC', 'id': key, 't': t[:170], 'no': nc or '', 'd': ds, 'j': ', '.join(judges(j)), 'o': outcome(dn), 'u': SCB + urllib.parse.quote(idx[key]), 'c': [w['id'] for w in watch['companies'] if re.search(w['party'], t.upper())], 'k': None, 'f': now.isoformat()})
     items.sort(key=lambda i: i['d'], reverse=True); items = items[:200]
     for i in items:
-        if i['id'] in seen: i['f'] = seen[i['id']]['f']; i['k'] = seen[i['id']].get('k')
-        if i['k'] is None and left > 0:
+        if i['id'] in seen: i['f'] = seen[i['id']]['f']; i['k'] = seen[i['id']].get('k'); i['r'] = seen[i['id']].get('r')
+        if (i['k'] is None or i.get('r') is None) and left > 0:
             left -= 1
             try:
                 with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
                     f.write(urllib.request.urlopen(i['u'], timeout=30).read(30_000_000)); f.flush()
-                    i['k'] = topics(subprocess.run(['pdftotext', '-q', f.name, '-'], capture_output=True, text=True, timeout=60).stdout)
+                    txt = subprocess.run(['pdftotext', '-q', f.name, '-'], capture_output=True, text=True, timeout=60).stdout; i['k'] = topics(txt); i['r'] = angles(txt)
                 time.sleep(.2)
             except Exception as e: print('PDF', i['id'], str(e)[:80])
     print('SC', len(rows), len(files), len(items), sum(1 for i in items if i['k']))
