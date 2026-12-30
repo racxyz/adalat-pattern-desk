@@ -37,10 +37,6 @@
    "https://www.livelaw.in/category/top-stories/google_feeds.xml"
   ],
   [
-   "LiveLaw हिंदी",
-   "https://hindi.livelaw.in/category/top-stories/google_feeds.xml"
-  ],
-  [
    "Bar and Bench",
    "https://www.barandbench.com/feed"
   ],
@@ -109,10 +105,6 @@
    "https://www.verdictum.in/category/court-updates/high-courts/google_feeds.xml"
   ],
   [
-   "The Mooknayak",
-   "https://en.themooknayak.com/stories.rss"
-  ],
-  [
    "द मूकनायक",
    "https://www.themooknayak.com/stories.rss"
   ],
@@ -121,28 +113,12 @@
    "https://www.barandbench.com/stories.rss"
   ],
   [
-   "The Quint",
-   "https://www.thequint.com/stories.rss"
-  ],
-  [
    "The News Minute",
    "https://www.thenewsminute.com/stories.rss"
   ],
   [
-   "ThePrint",
-   "https://theprint.in/feed/"
-  ],
-  [
-   "ThePrint",
-   "https://theprint.in/category/judiciary/feed/"
-  ],
-  [
    "The Hindu",
    "https://www.thehindu.com/news/national/feeder/default.rss"
-  ],
-  [
-   "The Indian Express",
-   "https://indianexpress.com/section/india/feed/"
   ],
   [
    "Deccan Herald",
@@ -159,10 +135,6 @@
   [
    "NDTV",
    "https://feeds.feedburner.com/ndtvnews-india-news"
-  ],
-  [
-   "Telegraph India",
-   "https://www.telegraphindia.com/feeds/rss.jsp?id=4"
   ],
   [
    "BBC हिंदी",
@@ -197,14 +169,12 @@
    "https://lawtrend.in/feed/"
   ],
   [
-   "Countercurrents",
-   "https://countercurrents.org/feed/"
+   "The Mooknayak",
+   "https://en.themooknayak.com/feed/"
+  ],
+  [
+   "The Mooknayak",
+   "https://en.themooknayak.com/rss.xml"
   ]
- ],
- "gdelt": [
-  "(defamation OR \"gag order\") (journalist OR adani OR ambani OR company) sourcecountry:IN",
-  "(dalit OR \"atrocities act\" OR casteist) (court OR police OR fir) sourcecountry:IN",
-  "मानहानि sourcecountry:IN",
-  "दलित sourcecountry:IN"
  ]
 }

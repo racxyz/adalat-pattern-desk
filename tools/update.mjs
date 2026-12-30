@@ -23,34 +23,24 @@ async function get(url) {
 const tag = (b, t) => { const m = b.match(new RegExp('<' + t + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + t + '>', 'i')); return m ? clean(m[1]) : ''; };
 function parse(xml, src) {
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
-  return blocks.map((b) => ({ title: tag(b, 'title'), url: tag(b, 'link') || clean((b.match(/<link[^>]*href="([^"]+)"/i) || [])[1]), date: tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'), x: (tag(b, 'description') || tag(b, 'summary')).slice(0, 400), src }));
+  return blocks.map((b) => ({ title: tag(b, 'title'), url: tag(b, 'link') || clean((b.match(/<link[^>]*href="([^"]+)"/i) || [])[1]), date: tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'), src }));
 }
 const status = [], found = [];
 await Promise.all(W.rss.map(async ([src, url]) => {
-  try { const x = parse(await get(url), src); found.push(...x); status.push({ src, url, ok: x.length > 0, n: x.length }); }
+  try { const body = await get(url), x = parse(body, src); found.push(...x); status.push({ src, url, ok: x.length > 0, n: x.length, b: body.length }); }
   catch (e) { status.push({ src, url, ok: false, err: String(e.message).slice(0, 80) }); }
 }));
-for (const q of W.gdelt) {
-  const url = 'https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&format=json&maxrecords=100&timespan=3d&sort=datedesc&query=' + encodeURIComponent(q);
-  try {
-    let body; for (let n = 0; ; n++) { try { body = await get(url); break; } catch (e) { if (n > 0 || !/429/.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 20000)); } }
-    const a = (JSON.parse(body).articles) || [];
-    found.push(...a.map((x) => ({ title: clean(x.title).replace(/ ([,.:;?!)])/g, '$1'), url: x.url, src: x.domain, date: x.seendate.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, '$1-$2-$3T$4:$5:$6Z') })));
-    status.push({ src: 'GDELT', q, ok: true, n: a.length });
-  } catch (e) { status.push({ src: 'GDELT', q, ok: false, err: String(e.message).slice(0, 80) }); }
-  await new Promise((r) => setTimeout(r, 6500));
-}
 const items = [];
 for (const x of found) {
   if (!x.title || !/^https?:\/\//.test(x.url)) continue;
   const d = new Date(x.date); if (isNaN(d) || d > +now + DAY || now - d > KEEP) continue;
-  const topics = Object.keys(T).filter((k) => T[k].test(x.title) || ((k === 'defam' || k === 'caste') && T[k].test(x.x || '')));
+  const topics = Object.keys(T).filter((k) => T[k].test(x.title));
   if (!topics.length) continue;
   items.push({ t: x.title.slice(0, 240), u: x.url, s: x.src, d: d.toISOString(), k: topics, c: W.companies.filter((c) => re(c.news).test(x.title)).map((c) => c.id), l: SC.test(x.title) ? 'SC' : HC.test(x.title) ? 'HC' : '', f: now.toISOString() });
 }
 const key = (s) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().slice(0, 90);
 const seen = new Set(), all = [];
-for (const i of [...old.items, ...items]) { const a = key(i.t), b = i.u.split(/[?#]/)[0]; if (seen.has(a) || seen.has(b)) continue; seen.add(a); seen.add(b); if (now - new Date(i.d) < KEEP) all.push(i); }
+for (const i of [...old.items, ...items]) { i.k = Object.keys(T).filter((k) => T[k].test(i.t)); if (!i.k.length) continue; const a = key(i.t), b = i.u.split(/[?#]/)[0]; if (seen.has(a) || seen.has(b)) continue; seen.add(a); seen.add(b); if (now - new Date(i.d) < KEEP) all.push(i); }
 all.sort((a, b) => (a.d < b.d ? 1 : -1));
 const out = all.slice(0, CAP), fresh = out.filter((i) => i.f === now.toISOString()).length;
 fs.writeFileSync(OUT + '/feed.json', JSON.stringify({ checked: now.toISOString(), changed: fresh || !old.changed ? now.toISOString() : old.changed, fresh, status, items: out }));
