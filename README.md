@@ -66,4 +66,6 @@ node tools/verify.test.mjs
 
 ## बाहरी औज़ार
 
-`vendor/pdf`: [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0)। `vendor/ocr`: [Tesseract.js](https://github.com/naptha/tesseract.js) और उसका भाषा डेटा (Apache-2.0)।
+`vendor/pdf`: [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0)। `vendor/ocr`: [Tesseract.js](https://github.com/naptha/tesseract.js) और उसका भाषा डेटा (Apache-2.0)। `vendor/mt`: [bergamot-translator](https://github.com/browsermt/bergamot-translator) इंजन और Mozilla के [Firefox Translations](https://github.com/mozilla/firefox-translations-models) मॉडल (MPL-2.0), gzip करके रखे गए, सामग्री में कोई बदलाव नहीं।
+
+आदेश का अनुवाद पूरी तरह उपयोगकर्ता के डिवाइस पर होता है। अनुवाद में संख्या, रक़म या "नहीं" मूल से न मिले तो वह पंक्ति मूल भाषा में ही रहती है (`src/mt.js`)।
