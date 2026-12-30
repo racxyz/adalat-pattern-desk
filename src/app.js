@@ -1,5 +1,5 @@
 /* अदालत पैटर्न डेस्क. परिकल्पना और निर्माण: राजन चौधरी */
-const REPO = 'racxyz/adalat-pattern-desk', LIVE = 'https://raw.githubusercontent.com/' + REPO + '/live/';
+const REPO = 'racxyz/adalat-pattern-desk', RAW = 'https://raw.githubusercontent.com/' + REPO + '/', LIVE = RAW + 'live/', OWNER = REPO.split('/')[0];
 const LANGS = { hi: 'हिन्दी', en: 'English', bn: 'বাংলা', mr: 'मराठी', te: 'తెలుగు', ta: 'தமிழ்', gu: 'ગુજરાતી', ur: 'اردو', kn: 'ಕನ್ನಡ', or: 'ଓଡ଼ିଆ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ', as: 'অসমীয়া', ne: 'नेपाली' };
 const MACHINE = { mai: 'मैथिली', gom: 'कोंकणी', sa: 'संस्कृतम्', sd: 'سنڌي', doi: 'डोगरी', brx: 'बड़ो', 'mni-Mtei': 'ꯃꯩꯇꯩꯂꯣꯟ', sat: 'ᱥᱟᱱᱛᱟᱲᱤ', ks: 'کٲشُر' };
 const ICON = {
@@ -14,11 +14,12 @@ const $ = (s, r) => (r || document).querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const safe = (u) => (/^https?:\/\//.test(u || '') ? esc(u) : '#');
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('apd-' + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('apd-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+const hidden = store.get('hidden', []), drafts = store.get('drafts', {}); let ver = store.get('ver', []);
 let S = {}, HI = {}, EN = {}, lang = 'hi', D = null, feed = store.get('feed', null), courts = null, view = 'home', feedState = 'loading', checking = false;
 const F = { g: '', p: '', y: '', s: '', q: '' }, U = { topic: '', more: 12, tab: 'cards', mr: 'g', mc: 'p', node: '', metric: 'r', area: '', rows: 20 };
 const lastSeen = store.get('seen', ''), saved = store.get('saved', {}); let notices = store.get('notices', []);
 const t = (k, v) => { let s = S[k] || EN[k] || HI[k] || k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
-const val = (k) => (k ? t(k) : '');
+const val = (k) => { if (!k) return ''; if (S[k] || EN[k]) return t(k); const x = STATES.find((s) => s[1] === k); return x ? L2(x[0], x[1]) : k; };
 const hiText = () => lang === 'hi' || lang === 'mr' || lang === 'ne';
 const C = (r) => (hiText() ? r.hi : r.en);
 const people = (r) => (hiText() ? r.pp : r.ppe);
@@ -32,6 +33,29 @@ const num = (n) => Number(n).toLocaleString('en-IN');
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const byId = (id) => D.cases.find((r) => r.id === id);
 const ctitle = (r) => esc(C(r).who) + ' <span class="mut">' + L2('बनाम', 'v.') + '</span> ' + esc(C(r).to);
+
+/* ---- जाँचे हुए मामले ---- */
+const STATES = 'आंध्र प्रदेश=Andhra Pradesh|अरुणाचल प्रदेश=Arunachal Pradesh|असम=Assam|बिहार=Bihar|छत्तीसगढ़=Chhattisgarh|दिल्ली=Delhi|गोवा=Goa|गुजरात=Gujarat|हरियाणा=Haryana|हिमाचल प्रदेश=Himachal Pradesh|जम्मू और कश्मीर=Jammu and Kashmir|झारखंड=Jharkhand|कर्नाटक=Karnataka|केरल=Kerala|लद्दाख=Ladakh|मध्य प्रदेश=Madhya Pradesh|महाराष्ट्र=Maharashtra|मणिपुर=Manipur|मेघालय=Meghalaya|मिज़ोरम=Mizoram|नागालैंड=Nagaland|ओडिशा=Odisha|पुदुचेरी=Puducherry|पंजाब=Punjab|राजस्थान=Rajasthan|सिक्किम=Sikkim|तमिलनाडु=Tamil Nadu|तेलंगाना=Telangana|त्रिपुरा=Tripura|उत्तर प्रदेश=Uttar Pradesh|उत्तराखंड=Uttarakhand|पश्चिम बंगाल=WestBengal|चंडीगढ़=Chandigarh|अन्य=Other'.split('|').map((x) => x.split('='));
+const RES = { ongoing: ['मामला जारी', 'Continuing'], restrained: ['रोक लगी', 'Restrained'], lifted: ['रोक हटी', 'Restraint lifted'], settled: ['समझौता', 'Settled'], convicted: ['सज़ा', 'Convicted'], relief: ['राहत', 'Relief'], notice: ['सिर्फ़ नोटिस', 'Notice only'], dismissed: ['केस ख़ारिज', 'Dismissed'] };
+const UP = { relief: ['राहत मिली', 'Got relief'], norelief: ['राहत नहीं', 'No relief'] };
+const CT = { violence: ['हिंसा', 'Violence'], slur: ['जातिसूचक शब्द', 'Caste slur'], harass: ['उत्पीड़न या भेदभाव', 'Harassment or bias'], untouch: ['छुआछूत', 'Untouchability'], quota: ['आरक्षण', 'Reservation'], cert: ['जाति प्रमाणपत्र', 'Caste certificate'] };
+const STG = { nofir: ['FIR नहीं हुई', 'No FIR'], fir: ['FIR हुई', 'FIR filed'], charge: ['चार्जशीट', 'Chargesheet'], trial: ['अदालत में', 'In court'], convicted: ['सज़ा', 'Convicted'], acquitted: ['बरी', 'Acquitted'], closed: ['केस बंद', 'Closed'] };
+const nm = (m, k) => (m[k] ? L2(m[k][0], m[k][1]) : '');
+let BASE = null;
+function merge() {
+  const by = {}; ver.forEach((v) => { by[v.id] = v; });
+  const conv = (v, b) => {
+    const pp = (v.people || '').split(',').map((x) => x.trim()).filter(Boolean), o = { who: v.who, to: v.to, court: v.court || '', judge: v.judge || '', said: v.said, out: v.outcome, ev: '', rt: b ? b.hi.rt : '' };
+    return { id: v.id, iso: v.date, g: v.group, p: v.path, y: v.ttype, s: v.state || '', x: v.exparte || '', r: v.result ? RES[v.result][0] : '', u: v.upper ? UP[v.upper][0] : '', firm: v.firm || (b ? b.firm : ''), src: v.src, url: v.url, pp, ppe: pp.map((p) => { const i = b ? b.pp.indexOf(p) : -1; return i > -1 ? b.ppe[i] : (NAMES[p] || p); }), hi: o, en: b ? Object.assign({}, o, { rt: b.en.rt }) : o, st: b ? b.st.concat([{ d: v.on, hi: v.outcome, en: v.outcome }]) : [], v };
+  };
+  D.cases = BASE.map((b) => { const v = by[b.id]; return !v ? b : v.removed ? null : conv(v, b); }).filter(Boolean).concat(ver.filter((v) => v.kind === 'press' && /^V/.test(v.id)).map((v) => conv(v)));
+  D.caste = ver.filter((v) => v.kind === 'caste').sort((a, b) => (a.date < b.date ? 1 : -1));
+  D.cases.forEach((r) => { r._q = [r.iso, r.pp.join(' '), r.ppe.join(' '), Object.keys(r.hi).map((k) => r.hi[k] + ' ' + r.en[k]).join(' ')].join(' ').toLowerCase(); });
+  Object.keys(gc).forEach((k) => delete gc[k]);
+}
+const NAMES = {};
+const evText = (v) => [v.ev_order === 'yes' && L2('मूल आदेश या नोटिस देखा', 'saw the original order or notice'), v.url2 && L2('दो अलग स्रोत', 'two separate sources'), v.ev_sides === 'yes' && L2('सभी पक्षों से बात', 'asked all sides'), v.ev_status === 'yes' && L2('ताज़ा स्थिति देखी', 'checked latest status')].filter(Boolean).join(', ');
+const doneAt = (u) => { const k = (u || '').split(/[?#]/)[0]; const a = D.cases.find((r) => r.url.split(/[?#]/)[0] === k || (r.v && (r.v.url2 || '').split(/[?#]/)[0] === k)); if (a) return a.id; const c = D.caste.find((r) => r.url.split(/[?#]/)[0] === k || (r.url2 || '').split(/[?#]/)[0] === k); return c && c.id; };
 
 /* ---- पैटर्न ---- */
 const WHY = {
@@ -57,7 +81,7 @@ function patterns(rows) {
   const off = rows.filter((r) => r.p !== 'v_court'); add('off', off.filter((r) => r.iso >= '2025-09'), off);
   const up = rows.filter((r) => r.u); add('upper', up.filter((r) => r.u === 'राहत मिली'), up);
   const big = court.filter((r) => r.y === 'v_big'); add('settle', big.filter((r) => r.r === 'समझौता'), big);
-  add('firm', rows.filter((r) => r.firm), rows.filter((r) => r.p === 'v_notice'));
+  const nt = rows.filter((r) => r.p === 'v_notice'), fm = {}; nt.forEach((r) => { if (r.firm) fm[r.firm] = (fm[r.firm] || 0) + 1; }); const tf = Object.keys(fm).sort((a, b) => fm[b] - fm[a])[0]; if (tf) add('firm', nt.filter((r) => r.firm === tf), nt);
   return out;
 }
 const ptitle = (p) => t('p_' + p.id, { x: p.x });
@@ -66,8 +90,9 @@ const filtered = () => { const q = F.q.toLowerCase(); return D.cases.filter((r) 
 /* ---- टुकड़े ---- */
 const TOP = [['', 'all'], ['defam', 't_defam'], ['press', 't_press'], ['caste', 't_caste'], ['quota', 't_quota'], ['SC', 't_sc'], ['HC', 't_hc']];
 const freshN = () => (feed && lastSeen ? feed.items.filter((i) => i.f > lastSeen).length : 0);
-const news = (i) => `<a class="row nw" href="${safe(i.u)}" target="_blank" rel="noopener"><h3 dir="auto">${esc(i.t)}</h3>${lastSeen && i.f > lastSeen ? `<span class="new sm">${esc(t('newn', { n: '' }).trim())}</span>` : '<span></span>'}<span class="meta"><span dir="auto">${esc(i.s)}</span><span>${esc(stamp(i.d))}</span>${i.k.map((k) => `<span>${esc(t('t_' + k))}</span>`).join('')}</span></a>`;
-const caseRow = (r) => `<button class="row cs" data-act="case" data-id="${r.id}"><span class="mut sm">${esc(when(r.iso))}</span><span><h3>${ctitle(r)}</h3><span class="mut sm">${esc(C(r).court)}</span></span><span class="w">${esc(C(r).out)}</span></button>`;
+const news = (i) => { const id = doneAt(i.u); return `<div class="row nw"><a href="${safe(i.u)}" target="_blank" rel="noopener"><h3 dir="auto">${esc(i.t)}</h3></a>${lastSeen && i.f > lastSeen ? `<span class="new sm">${esc(t('newn', { n: '' }).trim())}</span>` : '<span></span>'}<span class="meta"><span dir="auto">${esc(i.s)}</span><span>${esc(stamp(i.d))}</span>${i.k.map((k) => `<span>${esc(t('t_' + k))}</span>`).join('')}</span><span class="acts">${id ? `<button class="mini ok" data-act="case" data-id="${id}">✓ ${esc(t('verified'))}</button>` : `<button class="mini" data-act="verify" data-u="${esc(i.u)}">${esc(t('verify'))}</button><button class="mini q" data-act="hide" data-u="${esc(i.u)}">${esc(t('hide'))}</button>`}</span></div>`; };
+const caseRow = (r) => `<button class="row cs" data-act="case" data-id="${r.id}"><span class="mut sm">${esc(when(r.iso))}</span><span><h3>${ctitle(r)}</h3><span class="mut sm">${esc(C(r).court)}</span></span><span class="w">${esc(C(r).out)}${r.v ? ` <span class="okt">✓ ${esc(t('verified'))}</span>` : ''}</span></button>`;
+const casteRow = (v) => `<button class="row cs" data-act="case" data-id="${v.id}"><span class="mut sm">${esc(when(v.date))}</span><span><h3>${esc(v.to)}</h3><span class="mut sm">${esc(val(v.state))} · ${esc(nm(CT, v.ctype))}</span></span><span class="w">${esc(nm(STG, v.stage))}. ${esc(v.outcome)}</span></button>`;
 const chips = (list, cur, act) => `<div class="chips" role="group">${list.map(([v, k]) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${esc(t(k))}</button>`).join('')}</div>`;
 const select = (id, label, opts, cur) => `<label>${esc(label)}<select class="sel" data-set="${id}">${opts.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
 const uniq = (k) => [...new Set(D.cases.map((r) => r[k]))].filter(Boolean);
@@ -77,7 +102,7 @@ const idea = (p) => `<button class="idea" data-act="idea" data-id="${p.id}"><spa
 const V = {
   home() {
     const ps = patterns(D.cases), a = ps[0], b = ps[1], fr = freshN();
-    let items = feed ? feed.items : [];
+    let items = feed ? feed.items.filter((i) => hidden.indexOf(i.u) < 0) : [];
     if (U.topic) items = items.filter((i) => i.k.indexOf(U.topic) > -1 || i.l === U.topic);
     return `<section class="cover">${KNOT}<div class="in"><h1>${esc(ptitle(a))}</h1><div class="big"><div><b><bdi dir="ltr">${a.n} / ${a.of}</bdi></b><span>${esc(t('v_court'))}</span></div><div><b>${D.cases.length}</b><span>${esc(t('cases'))}</span></div><div><b>${b.n}</b><span>${esc(b.x)}</span></div></div><p class="note sm">${esc(t('sample'))}</p><div class="acts" style="margin-top:20px"><button class="btn" data-act="idea" data-id="${a.id}">${esc(t('proof'))}</button><button class="btn" data-act="go" data-v="explore">${esc(t('explore'))}</button></div></div></section>
 <section class="sec"><div class="head"><h2>${esc(t('ideas'))}</h2></div><div class="ideas">${ps.slice(1).map(idea).join('')}</div></section>
@@ -103,17 +128,25 @@ ${courtWatch()}${about()}`;
     return `<h1>${esc(t('justice'))}</h1><p class="mea" style="margin-top:10px">${esc(t('jlead', { a: pc(a.p, b.p), b: pc(a.c, b.c), c: Math.round(b.p / b.c), d: Math.round(a.p / a.c) }))}</p>
 <div class="two" style="margin-top:30px"><div><h3 style="margin-bottom:12px">${esc(t('pend'))}</h3>${bar('p', 'r')}</div><div><h3 style="margin-bottom:12px">${esc(t('conv'))}</h3>${bar('c', '')}</div></div>
 <p class="mut sm" style="margin-top:14px">${L2('SC/ST एक्ट, अनुसूचित जातियों के मामले।', 'SC/ST Act, cases of Scheduled Castes.')} ≈ ${esc(t('est'))}. <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291974&reg=48&lang=2" target="_blank" rel="noopener">PIB / NCRB</a></p>
-<section class="sec"><div class="head"><h2>${esc(t('states_h'))}</h2></div><div class="fl"><select class="sel" data-set="U.metric" aria-label="${esc(t('states_h'))}"><option value="r"${U.metric === 'r' ? ' selected' : ''}>${esc(t('rate'))}</option><option value="n"${U.metric === 'n' ? ' selected' : ''}>${esc(t('count'))}</option></select></div><div class="bars">${st.map((r) => `<div><span>${esc(L2(r.hi, r.en))}</span><u><i style="width:${(r[U.metric] / mx) * 100}%"></i></u><em>${num(r[U.metric])}</em></div>`).join('')}</div><p class="mut sm" style="margin-top:12px">2023. <a href="https://www.ncdhr.org.in/wp-content/uploads/2026/02/Five-Years-of-Caste-Based-Atrocity-Feb-9-2026-for-web.pdf" target="_blank" rel="noopener">NCRB / NCDHR</a></p></section>
+${casteSec()}<section class="sec"><div class="head"><h2>${esc(t('states_h'))}</h2></div><div class="fl"><select class="sel" data-set="U.metric" aria-label="${esc(t('states_h'))}"><option value="r"${U.metric === 'r' ? ' selected' : ''}>${esc(t('rate'))}</option><option value="n"${U.metric === 'n' ? ' selected' : ''}>${esc(t('count'))}</option></select></div><div class="bars">${st.map((r) => `<div><span>${esc(L2(r.hi, r.en))}</span><u><i style="width:${(r[U.metric] / mx) * 100}%"></i></u><em>${num(r[U.metric])}</em></div>`).join('')}</div><p class="mut sm" style="margin-top:12px">2023. <a href="https://www.ncdhr.org.in/wp-content/uploads/2026/02/Five-Years-of-Caste-Based-Atrocity-Feb-9-2026-for-web.pdf" target="_blank" rel="noopener">NCRB / NCDHR</a></p></section>
 <section class="sec"><div class="head"><h2>${esc(t('sc_h'))}</h2></div>${chips([['', 'all'], ['t_caste', 't_caste'], ['t_quota', 't_quota'], ['t_defam', 't_defam']], U.area, 'area')}<div class="list">${sc.map((r) => { const c = L2(r.hi, r.en); return `<button class="row cs" data-act="sc" data-id="${r.id}"><span class="mut sm">${esc(when(r.iso))}</span><span><h3>${esc(c.c)}</h3><span class="mut sm">${esc(c.e)}</span></span><span class="w">${esc(c.h)}</span></button>`; }).join('')}</div></section>`;
   },
   file() {
     const ids = Object.keys(saved).filter(byId);
     return `<h1>${esc(t('file'))}</h1><p class="mut sm" style="margin:6px 0 18px">${esc(t('private'))}</p>${ids.length ? `<div class="list">${ids.map((i) => caseRow(byId(i))).join('')}</div><div class="acts" style="margin-top:14px"><button class="btn p" data-act="pack">${esc(t('copy'))}</button><button class="btn" data-act="csv" data-v="saved">${esc(t('export'))}</button><button class="btn" data-act="print">${esc(t('print'))}</button></div>` : `<p class="card empty">${esc(t('empty_file'))}</p>`}
-<section class="sec"><div class="head"><h2>${esc(t('notice_h'))}</h2></div><form class="card form" id="nf"><label class="fld">${esc(t('got'))}<input name="who" required></label><label class="fld">${esc(t('sent'))}<input name="from"></label><label class="fld">${esc(t('date'))}<input name="day" type="date"></label><label class="fld w">${esc(t('wrote'))}<textarea name="said" rows="3"></textarea></label><div class="w"><button class="btn p">${esc(t('add'))}</button></div></form>
+${draftSec()}<section class="sec"><div class="head"><h2>${esc(t('notice_h'))}</h2></div><form class="card form" id="nf"><label class="fld">${esc(t('got'))}<input name="who" required></label><label class="fld">${esc(t('sent'))}<input name="from"></label><label class="fld">${esc(t('date'))}<input name="day" type="date"></label><label class="fld w">${esc(t('wrote'))}<textarea name="said" rows="3"></textarea></label><div class="w"><button class="btn p">${esc(t('add'))}</button></div></form>
 ${notices.length ? `<div class="list" style="margin-top:14px">${notices.map((n, i) => `<div class="row"><h3>${esc(n.who)}</h3><span class="meta"><span>${esc(n.from)}</span><span>${n.day ? esc(when(n.day, 1)) : ''}</span></span><p>${esc(n.said)}</p><span><button class="btn" data-act="ndel" data-i="${i}">${esc(t('delete'))}</button></span></div>`).join('')}</div>` : ''}</section>
 <section class="sec"><button class="btn" data-act="rti">${esc(t('rti'))}</button></section>`;
   },
 };
+function draftSec() {
+  const k = Object.keys(drafts).sort((a, b) => drafts[b].at - drafts[a].at);
+  return `<section class="sec"><div class="head"><h2>${L2('जाँच सूची', 'Checks in progress')}</h2><button class="btn" data-act="verify">${L2('नया मामला', 'New case')}</button></div>${k.length ? `<div class="list">${k.map((x) => { const d = drafts[x]; return `<div class="row"><h3 dir="auto">${esc(d.t || d.f.to || d.f.who || L2('बिना नाम', 'Untitled'))}</h3><span class="meta"><span>${d.sent ? L2('GitHub पर भेजा', 'Sent to GitHub') : L2('अधूरा', 'Unfinished')}</span><span>${esc(stamp(new Date(d.at).toISOString()))}</span></span><span class="acts"><button class="mini" data-act="verify" data-d="${esc(x)}">${L2('जारी रखें', 'Continue')}</button><button class="mini q" data-act="ddel" data-d="${esc(x)}">${esc(t('delete'))}</button></span></div>`; }).join('')}</div>` : `<p class="card empty">${L2('ताज़ा ख़बरों में "जाँचें" दबाएँ। अधूरी जाँच यहाँ सहेजी रहेगी।', 'Press Verify on a news item. Unfinished checks stay here.')}</p>`}</section>`;
+}
+function casteSec() {
+  const l = D.caste, c = {}; l.forEach((v) => { c[v.stage] = (c[v.stage] || 0) + 1; }); const ks = Object.keys(STG).filter((k) => c[k]), m = Math.max(1, ...ks.map((k) => c[k]));
+  return `<section class="sec"><div class="head"><h2>${L2('जाँचे हुए मामले: कहाँ तक पहुँचा न्याय', 'Verified cases: how far justice got')}</h2><button class="btn" data-act="verify" data-k="caste">${L2('मामला जोड़ें', 'Add a case')}</button></div>${l.length ? `${l.length > 2 ? `<div class="bars" style="margin-bottom:18px">${ks.map((k) => `<div><span>${esc(nm(STG, k))}</span><u><i style="width:${(c[k] / m) * 100}%"></i></u><em>${c[k]}</em></div>`).join('')}</div>` : ''}<div class="list">${l.map(casteRow).join('')}</div>` : `<p class="card empty">${L2('अभी कोई मामला नहीं जुड़ा। किसी ताज़ा ख़बर पर "जाँचें" दबाएँ या यहाँ से जोड़ें।', 'No cases yet. Press Verify on a news item, or add one here.')}</p>`}</section>`;
+}
 const caseList = (rows) => (rows.length ? `<div class="list">${rows.map(caseRow).join('')}</div>` : `<p class="card empty">${esc(t('none'))}</p>`);
 const CN = { adani: ['अदाणी', 'Adani'], ambani: ['रिलायंस', 'Reliance'], vedanta: ['वेदांता', 'Vedanta'], patanjali: ['पतंजलि', 'Patanjali'], indiabulls: ['इंडियाबुल्स', 'Indiabulls'], zee: ['ज़ी', 'Zee'] };
 const HCN = { '27~1': 'Bombay', '9~13': 'Allahabad', '3~22': 'Punjab & Haryana', '33~10': 'Madras', '10~8': 'Patna', '8~9': 'Rajasthan', '36~29': 'Telangana', '32~4': 'Kerala', '29~3': 'Karnataka', '21~11': 'Orissa', '23~23': 'Madhya Pradesh', '22~18': 'Chhattisgarh', '20~7': 'Jharkhand', '19~16': 'Calcutta', '24~17': 'Gujarat', '7~26': 'Delhi', '28~2': 'Andhra Pradesh', '18~6': 'Gauhati', '2~5': 'Himachal Pradesh', '5~15': 'Uttarakhand', '1~12': 'Jammu & Kashmir', '16~20': 'Tripura', '14~25': 'Manipur', '17~21': 'Meghalaya', '11~24': 'Sikkim' };
@@ -184,21 +217,87 @@ function shut(fromPop) {
 dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) shut(); });
 const dh = (l) => `<div class="dh"><div class="acts">${l || ''}</div><button class="ic" data-act="shut" aria-label="${esc(t('close'))}">${svg('x')}</button></div>`;
-const tr = (txt) => (hiText() || lang === 'en' ? '' : `<p style="margin-top:22px"><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=${lang}&op=translate&text=${encodeURIComponent(txt)}">${esc(t('trans'))}</a></p>`);
+const tr = (txt, v) => (lang === 'hi' || (!v && (hiText() || lang === 'en')) ? '' : `<p style="margin-top:22px"><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=${v ? 'auto' : 'en'}&tl=${lang}&op=translate&text=${encodeURIComponent(txt)}">${esc(t('trans'))}</a></p>`);
 const dl = (a) => `<dl>${a.filter((x) => x[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const src = (r) => `<a href="${safe(r.url)}" target="_blank" rel="noopener">${esc(r.src)}</a>`;
 function openCase(id) {
-  const r = byId(id); if (!r) return; const c = C(r), k = saved[id];
+  const r = byId(id); if (!r) { openCaste(id); return; } const c = C(r), k = saved[id];
   const st = r.st.length ? r.st : [{ d: r.iso, hi: c.said, en: c.said }];
   const same = D.cases.filter((o) => o.id !== id && o.pp.some((p) => r.pp.indexOf(p) > -1));
   let gap = ''; if (r.id === 'A08') gap = days('2025-09-06', '2025-09-18') + ' / ' + days('2025-09-06', '2025-09-25'); if (r.id === 'B01') gap = '' + days('2024-03-01', '2024-03-22');
   open(dh(`<button class="btn${k ? ' p' : ''}" data-act="save" data-id="${id}">${esc(t(k ? 'saved' : 'save'))}</button><button class="btn" data-act="share" data-id="${id}">${esc(t('share'))}</button>`) + `<article class="legal"><h2 id="dt">${ctitle(r)}</h2><p>${esc(c.out)}</p>
 <div class="blk">${st.map((s) => `<div class="step"><span class="m">${esc(when(s.d, 1))}</span>${esc(L2(s.hi, s.en))}</div>`).join('')}</div>
-${dl([[t('said'), r.st.length ? esc(c.said) : ''], [t('where'), esc(c.court)], [t('judge'), esc(c.judge)], [t('whom'), esc(people(r).join(', '))], [t('route'), esc(val(r.p) + ' · ' + c.rt)], [t('exparte'), esc(val(r.x))], [L2('रोक से राहत तक, दिन', 'Days from restraint to relief'), gap], [t('level'), esc(c.ev)], [t('source'), src(r)]])}
+${dl([[t('said'), r.st.length ? esc(c.said) : ''], [t('where'), esc(c.court)], [t('judge'), esc(c.judge)], [t('whom'), esc(people(r).join(', '))], [t('route'), esc(val(r.p) + (c.rt ? ' · ' + c.rt : ''))], [t('exparte'), esc(val(r.x))], [L2('रोक से राहत तक, दिन', 'Days from restraint to relief'), gap], [t(r.v ? 'verified' : 'level'), r.v ? stampV(r.v) : esc(c.ev)], [t('source'), src(r) + (r.v && r.v.url2 ? `<br><a href="${safe(r.v.url2)}" target="_blank" rel="noopener">${esc(new URL(r.v.url2).hostname)}</a>` : '')]])}
 ${k ? `<div class="blk"><label class="fld">${esc(t('note'))}<textarea rows="3" data-note="${id}">${esc(k.note || '')}</textarea></label></div>` : ''}
-${tr([c.who + ' v. ' + c.to, c.said, c.out].join('\n\n'))}
+${tr([c.who + ' v. ' + c.to, c.said, c.out].join('\n\n'), r.v)}
 ${same.length ? `<div class="blk"><h3>${esc(t('web'))}</h3><div class="list" style="margin-top:8px">${same.map((o) => `<button class="row" data-act="case" data-id="${o.id}"><h3>${ctitle(o)}</h3><span class="mut sm">${esc(when(o.iso))}</span></button>`).join('')}</div></div>` : ''}
-<div class="blk"><a class="btn" target="_blank" rel="noopener" href="https://github.com/${REPO}/issues/new?title=${encodeURIComponent(t('report') + ': ' + id)}">${esc(t('report'))}</a></div></article>`, 'sheet', '#/case/' + id);
+${fixBtns(id)}</article>`, 'sheet', '#/case/' + id);
+}
+const stampV = (v) => `${esc(when(v.on, 1))}, <bdi>@${esc(v.by)}</bdi><br><span class="mut sm">${esc(evText(v))} · <a href="https://github.com/${REPO}/issues/${+v.n}" target="_blank" rel="noopener">${L2('जाँच का रिकॉर्ड', 'Record')}</a></span>`;
+const fixBtns = (id) => `<div class="blk acts"><button class="btn" data-act="verify" data-id="${id}">${esc(t('fix'))}</button><button class="btn" data-act="vremove" data-id="${id}">${L2('हटाने का अनुरोध', 'Ask to remove')}</button></div>`;
+function openCaste(id) {
+  const v = D.caste.find((x) => x.id === id); if (!v) return;
+  open(dh() + `<article class="legal"><h2>${esc(v.to)}</h2><div class="blk"><div class="step"><span class="m">${esc(when(v.date, 1))}</span>${esc(v.said)}</div><div class="step"><span class="m">${esc(when(v.on, 1))}</span>${esc(v.outcome)}</div></div>${dl([[L2('प्रकार', 'Type'), esc(nm(CT, v.ctype))], [L2('स्थिति', 'Stage'), esc(nm(STG, v.stage))], [t('state'), esc(val(v.state))], [t('where'), esc(v.court || '')], [t('judge'), esc(v.judge || '')], [t('verified'), stampV(v)], [t('source'), src(v) + (v.url2 ? `<br><a href="${safe(v.url2)}" target="_blank" rel="noopener">${esc(new URL(v.url2).hostname)}</a>` : '')]])}${tr(v.to + '\n\n' + v.said + '\n\n' + v.outcome, v)}${fixBtns(id)}</article>`, 'sheet', '#/case/' + id);
+}
+
+/* ---- जाँच का फ़ॉर्म ---- */
+const LIM = { said: 700, outcome: 400, who: 120, to: 160, court: 140, judge: 160, people: 400, firm: 80 };
+let vk = null;
+function guess(i) {
+  const x = i.t, f = { url: i.u, src: i.s, date: i.d.slice(0, 10), kind: i.k.indexOf('caste') > -1 || i.k.indexOf('quota') > -1 ? 'caste' : 'press' };
+  if (i.c.length && CN[i.c[0]]) { f.who = CN[i.c[0]][0]; f.group = i.c[0] === 'adani' ? 'v_adani' : 'v_other'; }
+  const s = STATES.find((z) => x.indexOf(z[0]) > -1 || x.toLowerCase().indexOf((z[1] === 'WestBengal' ? 'West Bengal' : z[1]).toLowerCase()) > -1); if (s) f.state = s[1];
+  f.path = /notice|नोटिस/i.test(x) ? 'v_notice' : /police|fir\b|arrest|पुलिस|गिरफ/i.test(x) ? 'v_police' : 'v_court';
+  if (f.kind === 'caste') f.ctype = /certificate|प्रमाण/i.test(x) ? 'cert' : i.k.indexOf('quota') > -1 && i.k.indexOf('caste') < 0 ? 'quota' : /untouch|छुआछूत/i.test(x) ? 'untouch' : /slur|जातिसूचक/i.test(x) ? 'slur' : /kill|murder|beat|attack|assault|rape|हत्या|पीट|हमला|मार/i.test(x) ? 'violence' : 'harass';
+  if (/supreme court|सुप्रीम कोर्ट/i.test(x)) f.court = 'सुप्रीम कोर्ट';
+  return f;
+}
+function fromCase(id) {
+  const c = D.caste.find((x) => x.id === id); if (c) { const f = Object.assign({}, c); ['on', 'by', 'n'].forEach((k) => delete f[k]); return f; }
+  const r = byId(id); if (r.v) { const f = Object.assign({}, r.v); ['on', 'by', 'n'].forEach((k) => delete f[k]); return f; }
+  const k = (m, v) => Object.keys(m).find((z) => m[z][0] === v) || '', h = r.hi, no = (z) => (/^(स्रोत में नाम नहीं|लागू नहीं)$/.test(z) ? '' : z);
+  return { id, kind: 'press', date: r.iso, who: h.who, group: r.g, to: h.to, ttype: r.y, path: r.p, court: h.court, state: r.s, judge: no(h.judge), exparte: r.x, people: r.pp.join(', '), said: h.said, outcome: h.out, result: k(RES, r.r) || 'ongoing', upper: k(UP, r.u), firm: r.firm, url: r.url, src: r.src };
+}
+function openVerify(e) {
+  let d;
+  if (e.dataset.d) { vk = e.dataset.d; d = drafts[vk]; } else if (e.dataset.id) { vk = 'fix-' + e.dataset.id; d = drafts[vk] && !drafts[vk].sent ? drafts[vk] : { f: fromCase(e.dataset.id), t: '' }; } else if (e.dataset.u) { vk = e.dataset.u; const i = feed.items.find((x) => x.u === vk); d = drafts[vk] || { f: guess(i), t: i.t }; } else { vk = 'new-' + Date.now(); d = { f: { kind: e.dataset.k || 'press', date: '' }, t: '' }; }
+  d = { f: Object.assign({}, d.f), t: d.t }; formData = d; drawVerify();
+}
+let formData = null;
+function drawVerify() {
+  const f = formData.f, P = f.kind !== 'caste', q = (a, b) => esc(L2(a, b)), v = (k) => esc(f[k] || '');
+  const inp = (k, l, req, x) => `<label class="fld ${x || ''}">${l}${req ? ' *' : ''}<input name="${k}" value="${v(k)}"${req ? ' required' : ''} maxlength="${LIM[k] || 500}"></label>`;
+  const area = (k, l, h) => `<label class="fld w">${l} *<textarea name="${k}" rows="3" required maxlength="${LIM[k]}">${v(k)}</textarea>${h ? `<small>${h}</small>` : ''}</label>`;
+  const s = (k, l, o, req) => `<label class="fld">${l}${req ? ' *' : ''}<select class="sel" name="${k}"${req ? ' required' : ''}><option value="">${q('चुनें', 'Choose')}</option>${o.map(([a, b]) => `<option value="${a}"${f[k] === a ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
+  const m = (o) => Object.keys(o).map((k) => [k, nm(o, k)]), vv = (a) => a.map((k) => [k, val(k)]), ck = (k, l, h) => `<label class="ckb"><input type="checkbox" name="${k}" value="yes"${f[k] === 'yes' ? ' checked' : ''}><span>${l}${h ? `<small>${h}</small>` : ''}</span></label>`;
+  const dup = f.id ? null : doneAt(f.url), y = dlg.open ? dlg.scrollTop : 0;
+  open(dh(`<b style="font-weight:600">${f.id ? esc(t('fix')) + ' · ' + esc(f.id) : esc(t('verify'))}</b>`) + `<form id="vf" class="vf" novalidate>${formData.t ? `<p class="quote" dir="auto">${esc(formData.t)}<br><a href="${safe(f.url)}" target="_blank" rel="noopener">${esc(f.src || t('open'))}</a></p>` : ''}
+${dup ? `<p class="warn">${q('यह स्रोत पहले से दर्ज है:', 'This source is already recorded:')} <button type="button" class="lnk" data-act="case" data-id="${dup}">${dup}</button></p>` : ''}
+<h3>1. ${q('क्या हुआ', 'What happened')}</h3><div class="form"><label class="fld w">${q('मामले का प्रकार', 'Kind of case')}<select class="sel" name="kind"${f.id ? ' disabled' : ''}><option value="press"${P ? ' selected' : ''}>${q('मानहानि, नोटिस या प्रेस पर कार्रवाई', 'Defamation, notice or action against the press')}</option><option value="caste"${P ? '' : ' selected'}>${q('जातिगत न्याय', 'Caste justice')}</option></select></label>
+<label class="fld">${q('घटना या आदेश की तारीख', 'Date of the event or order')} *<input type="date" name="date" value="${v('date')}" required max="${new Date().toISOString().slice(0, 10)}">${formData.t && !f.id ? `<small>${q('अभी ख़बर की तारीख भरी है, बदल लें', 'This is the news date. Change it.')}</small>` : ''}</label>
+${P ? inp('who', esc(t('who')), 1) + s('group', q('समूह', 'Group'), vv(['v_adani', 'v_other']), 1) + inp('to', esc(t('whom')), 1) + s('ttype', q('किस तरह के लोग', 'Kind of people'), vv(['v_indep', 'v_big', 'v_pol', 'v_cit', 'v_plat']), 1) + s('path', esc(t('route')), vv(['v_court', 'v_notice', 'v_police']), 1) + inp('court', esc(t('where'))) + s('state', esc(t('state')), STATES.map((x) => [x[1], L2(x[0], x[1] === 'WestBengal' ? 'West Bengal' : x[1])])) + inp('judge', esc(t('judge'))) + s('exparte', esc(t('exparte')), [['yes', t('yes')], ['no', t('no')], ['unknown', t('unknown')]]) + s('result', esc(t('outcome')), m(RES)) + s('upper', q('ऊपर की अदालत में', 'In a higher court'), m(UP)) + inp('firm', q('लॉ फ़र्म', 'Law firm')) + inp('people', q('लोगों के नाम, कॉमा से अलग', 'Names, separated by commas'), 0, 'w')
+    : inp('to', q('मामले का नाम, पीड़ित के नाम के बिना', 'Name of the case, without the victim\'s name'), 1, 'w') + s('ctype', q('प्रकार', 'Type'), m(CT), 1) + s('stage', q('स्थिति', 'Stage'), m(STG), 1) + s('state', esc(t('state')), STATES.map((x) => [x[1], L2(x[0], x[1] === 'WestBengal' ? 'West Bengal' : x[1])]), 1) + inp('court', q('थाना या अदालत', 'Police station or court')) + inp('judge', esc(t('judge')))}
+${area('said', P ? esc(t('said')) : q('क्या हुआ', 'What happened'), P ? '' : q('पीड़ित की पहचान न लिखें, ख़ासकर यौन हिंसा और नाबालिग के मामलों में।', 'Do not identify the victim, above all in sexual violence or where a child is involved.'))}${area('outcome', q('अब तक का नतीजा', 'Outcome so far'))}</div>
+<h3>2. ${q('सबूत', 'Evidence')}</h3><div class="form">${inp('url', q('मुख्य स्रोत का लिंक', 'Link to the main source'), 1)}${inp('url2', q('दूसरे संस्थान का लिंक', 'Link from another outlet'))}</div>
+${ck('ev_order', q('मैंने मूल आदेश, नोटिस या FIR की प्रति देखी है', 'I have seen a copy of the order, notice or FIR'), q('यह न हो तो दो अलग संस्थानों के लिंक ज़रूरी हैं', 'If not, links from two separate outlets are needed'))}${ck('ev_sides', q('सभी पक्षों से जवाब माँगा है', 'I have asked all sides for a response'))}${ck('ev_status', q('केस की ताज़ा स्थिति देखी है', 'I have checked the latest case status'))}
+<p class="warn" id="verr" role="alert" hidden></p><p class="mut sm">${q('अगला पन्ना GitHub का है। वहाँ हरा बटन दबाने पर यह सबको दिखेगा, इसलिए गोपनीय स्रोत या निजी जानकारी न लिखें। मामला राजन चौधरी की मंज़ूरी के बाद ही जुड़ता है।', 'The next page is on GitHub. Pressing the green button there makes this public, so leave out confidential sources and private details. A case is added only after Rajan Chaudhary approves it.')}</p>
+<div class="acts"><button class="btn p">${q('GitHub पर भेजें', 'Send to GitHub')}</button><button type="button" class="btn" data-act="vlater">${q('बाद में पूरा करें', 'Finish later')}</button></div></form>`); dlg.scrollTop = y;
+}
+function readForm() { const f = formData.f, el = $('#vf'); if (!el) return; Array.prototype.forEach.call(el.elements, (x) => { if (x.name) f[x.name] = x.type === 'checkbox' ? (x.checked ? 'yes' : '') : x.value.replace(/\s+/g, ' ').trim(); }); }
+function keep(sent) { drafts[vk] = { f: formData.f, t: formData.t, at: Date.now(), sent: !!sent }; store.set('drafts', drafts); }
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function sendVerify() {
+  readForm(); keep(); const el = $('#vf'), er = $('#verr'), f = formData.f, bad = Array.prototype.find.call(el.elements, (x) => x.willValidate && !x.checkValidity());
+  let msg = '';
+  if (bad) { const l = bad.closest('label'); msg = L2('यह भरें या ठीक करें: ', 'Fill or fix: ') + (l ? l.childNodes[0].textContent.replace('*', '').trim() : bad.name); } else if (!host(f.url) || !/^https?:/.test(f.url)) msg = L2('मुख्य स्रोत का पूरा लिंक डालें।', 'Enter the full link to the main source.'); else if (f.url2 && !/^https?:/.test(f.url2)) msg = L2('दूसरा लिंक पूरा नहीं है।', 'The second link is not complete.'); else if (f.ev_order !== 'yes' && (!f.url2 || host(f.url2) === host(f.url))) msg = L2('मूल प्रति देखी है तो सही का निशान लगाएँ, नहीं तो किसी दूसरे संस्थान का लिंक जोड़ें।', 'Tick that you saw the original, or add a link from another outlet.');
+  if (msg) { er.textContent = msg; er.hidden = false; (bad || er).scrollIntoView({ block: 'center' }); if (bad) bad.focus({ preventScroll: true }); return; }
+  const use = f.kind === 'caste' ? ['kind', 'id', 'date', 'to', 'ctype', 'stage', 'state', 'court', 'judge', 'said', 'outcome', 'url', 'src', 'url2', 'ev_order', 'ev_sides', 'ev_status'] : ['kind', 'id', 'date', 'who', 'group', 'to', 'ttype', 'path', 'court', 'state', 'judge', 'exparte', 'result', 'upper', 'firm', 'people', 'said', 'outcome', 'url', 'src', 'url2', 'ev_order', 'ev_sides', 'ev_status'];
+  toIssue((f.id ? f.id + ': ' : '') + (f.who ? f.who + ' / ' : '') + f.to, 'apd-case\n' + use.filter((k) => f[k]).map((k) => k + ': ' + f[k]).join('\n')); keep(1); shut(); if (view === 'file') paint(1);
+}
+function toIssue(title, body) {
+  const b = 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent(title.slice(0, 60)); let u = b + '&body=' + encodeURIComponent(body);
+  if (u.length > 7800) { copy(body); u = b; setTimeout(() => toast(L2('मामला कॉपी हो गया है। GitHub के बड़े खाने में पेस्ट करें।', 'Copied. Paste it in the large box on GitHub.')), 50); }
+  const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; document.body.append(l); l.click(); l.remove();
 }
 function openSC(id) {
   const r = D.sc.find((x) => x.id === id); if (!r) return; const c = L2(r.hi, r.en);
@@ -226,8 +325,9 @@ function openSearch() {
 function globalSearch(q) {
   q = q.trim().toLowerCase(); const box = $('#gr'); if (!box) return; if (q.length < 2) { box.innerHTML = ''; return; }
   const a = D.cases.filter((r) => r._q.indexOf(q) > -1).slice(0, 8), b = D.sc.filter((r) => r._q.indexOf(q) > -1).slice(0, 5), c = (feed ? feed.items : []).filter((i) => (i.t + ' ' + i.s).toLowerCase().indexOf(q) > -1).slice(0, 8);
+  const ca = D.caste.filter((v) => (v.to + ' ' + v.said + ' ' + v.outcome + ' ' + val(v.state)).toLowerCase().indexOf(q) > -1).slice(0, 5);
   const sec = (h, l) => (l.length ? `<h3 style="margin:14px 0 6px">${esc(h)}</h3><div class="list">${l.join('')}</div>` : '');
-  box.innerHTML = sec(t('cases'), a.map((r) => `<button class="row" data-act="case" data-id="${r.id}"><h3>${ctitle(r)}</h3><span class="mut sm">${esc(when(r.iso))} · ${esc(C(r).court)}</span></button>`)) + sec(t('t_sc'), b.map((r) => `<button class="row" data-act="sc" data-id="${r.id}"><h3>${esc(L2(r.hi, r.en).c)}</h3><span class="mut sm">${esc(L2(r.hi, r.en).h)}</span></button>`)) + sec(t('news'), c.map(news)) || `<p class="empty">${esc(t('none'))}</p>`;
+  box.innerHTML = sec(t('cases'), a.map((r) => `<button class="row" data-act="case" data-id="${r.id}"><h3>${ctitle(r)}</h3><span class="mut sm">${esc(when(r.iso))} · ${esc(C(r).court)}</span></button>`)) + sec(t('justice'), ca.map(casteRow)) + sec(t('t_sc'), b.map((r) => `<button class="row" data-act="sc" data-id="${r.id}"><h3>${esc(L2(r.hi, r.en).c)}</h3><span class="mut sm">${esc(L2(r.hi, r.en).h)}</span></button>`)) + sec(t('news'), c.map(news)) || `<p class="empty">${esc(t('none'))}</p>`;
 }
 function openRTI() {
   const hi = `सेवा में,\nजन सूचना अधिकारी,\n[विभाग या कार्यालय का नाम]\n\nविषय: सूचना का अधिकार अधिनियम, 2005 की धारा 6(1) के तहत आवेदन\n\nकृपया 1 जनवरी 2025 से अब तक की यह सूचना दें:\n1. IT एक्ट की धारा 79(3)(b) के तहत सोशल मीडिया मंचों को भेजे गए नोटिसों की महीनेवार संख्या।\n2. इनमें से कितने नोटिस किसी कंपनी या उसके प्रतिनिधि की शिकायत पर भेजे गए।\n3. कितने नोटिसों में FIR संख्या या अदालत का आदेश दर्ज था।\n4. इन नोटिसों की प्रतियाँ, जहाँ ज़रूरी हो निजी जानकारी हटाकर।\n\nअगर सूचना किसी और कार्यालय में है, तो धारा 6(3) के तहत आवेदन वहाँ भेज दें।\n\nनाम:\nपता:\nतारीख:`;
@@ -251,6 +351,8 @@ function shell() {
 function paint(keep) { if (!D) return; const y = scrollY; shell(); $('#view').innerHTML = V[view](); if (keep) scrollTo(0, y); }
 function go(v, push) { if (!V[v]) v = 'home'; const ch = v !== view; view = v; if (push && ch) history.pushState({}, '', '#/' + v); paint(); if (ch) scrollTo(0, 0); }
 const ACT = {
+  verify: openVerify, vlater: () => { readForm(); keep(); shut(); toast(L2('मेरी फ़ाइल में सहेजा', 'Kept in My file')); if (view === 'file') paint(1); }, ddel: (e) => { delete drafts[e.dataset.d]; store.set('drafts', drafts); paint(1); }, hide: (e) => { hidden.push(e.dataset.u); if (hidden.length > 400) hidden.shift(); store.set('hidden', hidden); paint(1); },
+  vremove: (e) => toIssue(L2('हटाएँ: ', 'Remove: ') + e.dataset.id, 'apd-case\nact: remove\nid: ' + e.dataset.id + '\n\n' + L2('कारण लिखें: ', 'Reason: ')),
   go: (e) => go(e.dataset.v, 1), case: (e) => openCase(e.dataset.id), sc: (e) => openSC(e.dataset.id), idea: (e) => openIdea(e.dataset.id), hc: (e) => openHC(e.dataset.v), shut: () => shut(), search: openSearch, langs: openLang, rti: openRTI,
   topic: (e) => { U.topic = e.dataset.v; U.more = 12; paint(1); }, area: (e) => { U.area = e.dataset.v; paint(1); }, more: () => { U.more += 20; paint(1); }, tab: (e) => { U.tab = e.dataset.v; paint(1); }, node: (e) => { U.node = U.node === e.dataset.v ? '' : e.dataset.v; paint(1); },
   cell: (e) => { const rows = D.cases.filter((r) => dv(r, U.mr) === e.dataset.a && dv(r, U.mc) === e.dataset.b), nm = (k, v) => (k === 'yr' ? v : val(v)); open(dh() + `<div style="padding:18px"><h2 style="margin-bottom:14px">${esc(nm(U.mr, e.dataset.a))} · ${esc(nm(U.mc, e.dataset.b))}</h2>${`<div class="list">${rows.map((r) => `<button class="row" data-act="case" data-id="${r.id}"><h3>${ctitle(r)}</h3><span class="mut sm">${esc(when(r.iso))} · ${esc(C(r).out)}</span></button>`).join('')}</div>`}</div>`); },
@@ -265,25 +367,27 @@ const ACT = {
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg.open && e.target.id === 'gq') { e.preventDefault(); shut(); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-act]')) { e.preventDefault(); ACT.node(e.target); } if (e.key === '/' && !dlg.open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); openSearch(); } });
-document.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.set; if (!k) return; (k[0] === 'F' ? F : U)[k.slice(2)] = e.target.value; paint(1); const n = $('[data-set="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
+document.addEventListener('change', (e) => { if (e.target.form && e.target.form.id === 'vf') { readForm(); keep(); if (e.target.name === 'kind') drawVerify(); return; } const k = e.target.dataset && e.target.dataset.set; if (!k) return; (k[0] === 'F' ? F : U)[k.slice(2)] = e.target.value; paint(1); const n = $('[data-set="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
 let it; document.addEventListener('input', (e) => { const g = e.target; if (g.id === 'q') { F.q = g.value.trim(); clearTimeout(it); it = setTimeout(() => { $('#rows').innerHTML = caseList(filtered()); }, 70); } else if (g.id === 'gq') { clearTimeout(it); it = setTimeout(() => globalSearch(g.value), 70); } else if (g.dataset.note) { saved[g.dataset.note].note = g.value; store.set('saved', saved); } });
-document.addEventListener('submit', (e) => { if (e.target.id !== 'nf') return; e.preventDefault(); const o = {}; new FormData(e.target).forEach((v, k) => { o[k] = String(v).slice(0, 3000); }); notices.unshift(o); toast(t(store.set('notices', notices) ? 'saved' : 'failed')); paint(1); });
+document.addEventListener('submit', (e) => { if (e.target.id === 'vf') { e.preventDefault(); sendVerify(); return; } if (e.target.id !== 'nf') return; e.preventDefault(); const o = {}; new FormData(e.target).forEach((v, k) => { o[k] = String(v).slice(0, 3000); }); notices.unshift(o); toast(t(store.set('notices', notices) ? 'saved' : 'failed')); paint(1); });
 addEventListener('popstate', () => { if (dlg.open) { shut(1); return; } route(); });
-function route() { const h = location.hash.replace(/^#\/?/, '').split('/'); if (h[0] === 'case' && h[1]) { const id = h[1]; view = 'cases'; history.replaceState({}, '', '#/cases'); paint(); openCase(id); } else go(h[0] || 'home'); }
+function route() { const h = location.hash.replace(/^#\/?/, '').split('/'); if (h[0] === 'case' && h[1]) { const id = h[1]; view = D.caste.some((c) => c.id === id) ? 'justice' : 'cases'; history.replaceState({}, '', '#/' + view); paint(); openCase(id); if (!dlg.open) wantCase = id; } else go(h[0] || 'home'); }
 
 /* ---- भाषा और ताज़ा जानकारी ---- */
 const jget = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(r.status); return r.json(); };
 async function setLang(l) { if (!LANGS[l]) l = 'en'; try { S = l === 'hi' ? HI : l === 'en' ? EN : await jget('lang/' + l + '.json'); lang = l; store.set('lang', l); paint(1); } catch (e) { toast(t('failed')); } }
-let last = 0;
+let last = 0, wantCase = '';
 async function sync(loud) {
   if (checking || (!loud && Date.now() - last < 6e5)) return; checking = true; if (loud) paint(1);
   const before = feed ? feed.items.length && feed.items.map((i) => i.u).join() : ''; const bust = '?t=' + Math.floor(Date.now() / 3e5);
   try {
-    const [f, c] = await Promise.all([jget(LIVE + 'feed.json' + bust), jget(LIVE + 'courts.json' + bust).catch(() => null)]);
+    const [f, c, v] = await Promise.all([jget(LIVE + 'feed.json' + bust), jget(LIVE + 'courts.json' + bust).catch(() => null), jget(RAW + 'verified/verified.json' + bust).catch(() => null)]);
+    if (Array.isArray(v)) { ver = v; store.set('ver', v); merge(); }
     feed = f; if (c) courts = c; feedState = 'ok'; last = Date.now(); store.set('feed', { checked: f.checked, items: f.items.slice(0, 80) }); store.set('seen', f.checked);
     if (loud) toast(f.items.map((i) => i.u).join() === before ? t('nonew') : t('news'));
   } catch (e) { feedState = 'bad'; if (loud) toast(t(navigator.onLine === false ? 'offline' : 'failed')); }
-  checking = false; if (view === 'home' || loud) { if (!dlg.open || loud) paint(1); } else shell();
+  checking = false; if (wantCase && !dlg.open) { const w = wantCase; wantCase = ''; if (byId(w) || D.caste.some((c) => c.id === w)) openCase(w); }
+  if (loud || !dlg.open) paint(1); else shell();
 }
 addEventListener('online', () => { shell(); sync(1); }); addEventListener('offline', shell);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }); setInterval(() => { if (!document.hidden) sync(); }, 9e5);
@@ -292,8 +396,8 @@ let deferred = null; addEventListener('beforeinstallprompt', (e) => { e.preventD
 
 (async () => {
   try {
-    const [d, h, e] = await Promise.all([jget('data/desk.json'), jget('lang/hi.json'), jget('lang/en.json')]); D = d; HI = h; EN = e;
-    D.cases.forEach((r) => { r._q = [r.iso, r.pp.join(' '), r.ppe.join(' '), Object.keys(r.hi).map((k) => r.hi[k] + ' ' + r.en[k]).join(' ')].join(' ').toLowerCase(); }); D.sc.forEach((r) => { r._q = Object.keys(r.hi).map((k) => r.hi[k] + ' ' + r.en[k]).join(' ').toLowerCase(); });
+    const [d, h, e] = await Promise.all([jget('data/desk.json'), jget('lang/hi.json'), jget('lang/en.json')]); D = d; HI = h; EN = e; BASE = d.cases; BASE.forEach((r) => r.pp.forEach((p, i) => { NAMES[p] = r.ppe[i]; })); merge();
+    D.sc.forEach((r) => { r._q = Object.keys(r.hi).map((k) => r.hi[k] + ' ' + r.en[k]).join(' ').toLowerCase(); });
     const want = store.get('lang', '') || 'hi'; S = want === 'en' ? EN : HI; lang = want === 'en' ? 'en' : 'hi'; if (want !== 'hi' && want !== 'en') { try { S = await jget('lang/' + want + '.json'); lang = want; } catch (x) { /* */ } }
     route(); sync();
   } catch (x) { $('#view').innerHTML = '<p class="card empty">नहीं खुला। इंटरनेट देखकर पेज दोबारा खोलें। / Could not load. Check your connection and reload.</p>'; }

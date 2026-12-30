@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { parse, check, apply } from './verify.mjs';
+const T = '2026-12-30', good = { kind: 'press', date: '2026-12-01', who: 'क', group: 'v_other', to: 'ख', ttype: 'v_indep', path: 'v_court', said: 'ग', outcome: 'घ', url: 'https://a.in/1', ev_order: 'yes' };
+const body = (o) => 'apd-case\n' + Object.entries(o).map(([k, v]) => k + ': ' + v).join('\n');
+assert.deepEqual(check(parse(body(good)), T), []);
+assert.ok(check({ ...good, ev_order: '' }, T).length, 'बिना सबूत');
+assert.ok(check({ ...good, ev_order: '', url2: 'https://www.a.in/2' }, T).length, 'एक ही साइट दो बार');
+assert.deepEqual(check({ ...good, ev_order: '', url2: 'https://b.in/2' }, T), []);
+assert.ok(check({ ...good, date: '2027-01-01' }, T).length); assert.ok(check({ ...good, date: '2026-02-31' }, T).length); assert.ok(check({ ...good, url: 'javascript:alert(1)' }, T).length); assert.ok(check({ ...good, path: 'x' }, T).length);
+assert.ok(!/[<>]/.test(parse('who: <img src=x>').who)); assert.equal(parse('evil: 1\nwho: a\nwho: b').who, 'a'); assert.equal(parse('evil: 1').evil, undefined);
+let l = apply([], good, { n: 7, by: 'r', on: T }); assert.equal(l[0].id, 'V7'); l = apply(l, { ...good, id: 'V7', outcome: 'नया' }, { n: 8, by: 'r', on: T }); assert.equal(l.length, 1); assert.equal(l[0].outcome, 'नया');
+assert.equal(apply(l, { act: 'remove', id: 'V7' }, { n: 9 }).length, 0); assert.equal(apply([], { act: 'remove', id: 'A03' }, { n: 9 })[0].removed, true);
+// असली घटना की नक़ल: मालिक, अजनबी, अजनबी + मंज़ूरी, अजनबी का ख़ुद लगाया लेबल
+const d = fs.mkdtempSync('/tmp/apd-'); const run = (ev) => { fs.writeFileSync(d + '/e', JSON.stringify({ repository: { name: 'x', owner: { login: 'racxyz' } }, ...ev })); fs.writeFileSync(d + '/o', ''); execFileSync('node', [new URL('verify.mjs', import.meta.url).pathname, 'run', d + '/v.json', d + '/n'], { env: { ...process.env, GITHUB_EVENT_PATH: d + '/e', GITHUB_OUTPUT: d + '/o' } }); return fs.readFileSync(d + '/o', 'utf8').trim(); };
+const iss = (login, n) => ({ number: n, body: body(good), user: { login } });
+assert.equal(run({ action: 'opened', issue: iss('racxyz', 1), sender: { login: 'racxyz' } }), 'state=done');
+assert.equal(run({ action: 'opened', issue: iss('other', 2), sender: { login: 'other' } }), 'state=wait');
+assert.equal(run({ action: 'labeled', label: { name: 'approved' }, issue: iss('other', 2), sender: { login: 'other' } }), 'state=wait');
+assert.equal(JSON.parse(fs.readFileSync(d + '/v.json')).length, 1);
+assert.equal(run({ action: 'labeled', label: { name: 'approved' }, issue: iss('other', 2), sender: { login: 'racxyz' } }), 'state=done');
+assert.equal(JSON.parse(fs.readFileSync(d + '/v.json')).length, 2);
+console.log('सब जाँचें पास');

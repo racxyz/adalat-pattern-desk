@@ -1,0 +1,43 @@
+name: जाँचा हुआ मामला
+on:
+  issues:
+    types: [opened, labeled]
+  push:
+    branches: [main]
+    paths: ['tools/verify*.mjs', '.github/workflows/verify.yml']
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: verified, cancel-in-progress: false }
+jobs:
+  test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/verify.test.mjs
+      - run: gh label create approved --color 17402F --description "जाँचकर मंज़ूर किया" --force
+  add:
+    if: github.event_name == 'issues' && startsWith(github.event.issue.body, 'apd-case') && (github.event.action == 'opened' || github.event.label.name == 'approved')
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', N: '${{ github.event.issue.number }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: verified, path: out }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: v
+        run: node tools/verify.mjs run out/verified.json /tmp/note
+      - if: steps.v.outputs.state == 'done'
+        run: |
+          cd out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add verified.json && (git diff --cached --quiet || git commit -q -m "मामला, Issue #$N") && git push -q
+      - run: gh issue comment "$N" --body-file /tmp/note
+      - if: steps.v.outputs.state == 'done'
+        run: gh issue close "$N"
