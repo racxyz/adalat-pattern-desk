@@ -1,6 +1,6 @@
 """हाई कोर्ट के खुले डेटासेट से (1) निगरानी वाली कंपनियों के आदेश और (2) जाति, आरक्षण व मानहानि के मामलों का विश्लेषण।
 निजता: केस का शीर्षक और लोगों के नाम नहीं रखे जाते। सिर्फ़ अदालत, जज, तारीख, नतीजा और CNR।"""
-import collections, datetime as dt, json, os, re, statistics as st, subprocess, sys, tempfile, time, urllib.parse, urllib.request, duckdb
+import collections, datetime as dt, json, os, re, statistics as st, subprocess, sys, tempfile, time, zlib, urllib.parse, urllib.request, duckdb
 CATS = {
     'scst': r'SC\s*[/&-]\s*ST|S\.C\.?\s*[/&]?\s*S\.T|ATROCIT|U/S\.?\s*14\s*-?\s*A\b|SCHEDULED CASTES? AND (THE )?SCHEDULED TRIBES? \(PREV',
     'cert': r'CASTE CERTIFICATE|CASTE SCRUTINY|CASTE VALIDITY|COMMUNITY CERTIFICATE|TRIBE CLAIM|CASTE CLAIM',
@@ -38,6 +38,7 @@ def topics(t):
     if n(r'journalist|freedom\s+of\s+(the\s+)?press') >= 4: k.append('press')
     return k
 RULES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.json'), encoding='utf-8'))
+RV = zlib.crc32(json.dumps(RULES, sort_keys=True).encode())
 def angles(t):
     """फ़ैसले के पाठ पर वही नियम जो ऐप में चलते हैं; सबसे साफ़ पाँच।"""
     t = re.sub(r'\s+', ' ', t); long = len(t) > 15000; o = []
@@ -66,13 +67,13 @@ def supreme(c, watch, old, now):
         items.append({'h': 'SC', 'id': key, 't': t[:170], 'no': nc or '', 'd': ds, 'j': ', '.join(judges(j)), 'o': outcome(dn), 'u': SCB + urllib.parse.quote(idx[key]), 'c': [w['id'] for w in watch['companies'] if re.search(w['party'], t.upper())], 'k': None, 'f': now.isoformat()})
     items.sort(key=lambda i: i['d'], reverse=True); items = items[:200]
     for i in items:
-        if i['id'] in seen: i['f'] = seen[i['id']]['f']; i['k'] = seen[i['id']].get('k'); i['r'] = seen[i['id']].get('r')
-        if (i['k'] is None or i.get('r') is None) and left > 0:
+        if i['id'] in seen: i['f'] = seen[i['id']]['f']; i['k'] = seen[i['id']].get('k'); i['r'], i['v'] = seen[i['id']].get('r'), seen[i['id']].get('v')
+        if (i['k'] is None or i.get('v') != RV) and left > 0:
             left -= 1
             try:
                 with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
                     f.write(urllib.request.urlopen(i['u'], timeout=30).read(30_000_000)); f.flush()
-                    txt = subprocess.run(['pdftotext', '-q', f.name, '-'], capture_output=True, text=True, timeout=60).stdout; i['k'] = topics(txt); i['r'] = angles(txt)
+                    txt = subprocess.run(['pdftotext', '-q', f.name, '-'], capture_output=True, text=True, timeout=60).stdout; i['k'] = topics(txt); i['r'] = angles(txt); i['v'] = RV
                 time.sleep(.2)
             except Exception as e: print('PDF', i['id'], str(e)[:80])
     print('SC', len(rows), len(files), len(items), sum(1 for i in items if i['k']))
