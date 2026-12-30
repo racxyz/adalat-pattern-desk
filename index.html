@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अदालत पैटर्न डेस्क</title>
+<meta name="author" content="राजन चौधरी">
+<meta name="description" content="मानहानि के मुक़दमों, नोटिसों और जातिगत न्याय के आँकड़ों से ख़बर के सुराग।">
+<style>:root{color-scheme:light dark;--color-fg:#1f1e1b;--color-fg-muted:#66645d;--color-panel:#fff;--color-border-line:#dcdad0;--bg:#faf9f5;--s0:#b9532f;--s1:#4a6fa8;--s2:#75853f;--font-sans:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",system-ui,sans-serif;--font-serif:"Noto Serif Devanagari","Tiro Devanagari Hindi",Georgia,serif;--ui-font-size-caption:13px;--ui-font-size-body:15px;--ui-font-size-heading:19px;--ui-radius:8px;--ui-text-secondary:var(--color-fg-muted);--ui-chart-axis:var(--color-border-line);--ui-surface-popover:var(--color-panel);--ui-border:var(--color-border-line);--ui-shadow-popover:0 4px 14px rgb(0 0 0/.14)}
+@media(prefers-color-scheme:dark){:root{--color-fg:#eeece4;--color-fg-muted:#a9a69b;--color-panel:#2b2a27;--color-border-line:#45433d;--bg:#1f1e1b;--s0:#d9734e;--s1:#7f9fd0;--s2:#a3b36a}}
+body{margin:0;padding:24px clamp(16px,3vw,40px);background:var(--bg)}.dash-select{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:7px 10px;max-width:100%}</style>
+</head><body><p id="load-error" hidden>डेटा नहीं खुला। यह पेज फ़ाइल पर दो बार क्लिक करने से नहीं, वेब सर्वर या GitHub Pages से खुलता है।</p>
+<style>
+.apd{font-family:var(--font-sans);color:var(--color-fg);font-size:var(--ui-font-size-body);line-height:1.6;max-width:1180px;margin:0 auto}
+.apd h1{font-family:var(--font-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.25;margin:0 0 8px}
+.apd h2{font-size:var(--ui-font-size-heading);font-weight:600;margin:0 0 4px;line-height:1.4}
+.apd h3{font-size:var(--ui-font-size-body);font-weight:600;margin:0;line-height:1.5}
+.apd p{margin:0}
+.apd .mut{color:var(--color-fg-muted)}
+.apd .lead{max-width:72ch;font-size:17px}
+.apd .tabs{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--color-border-line);margin:24px 0 20px}
+.apd .tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--color-fg-muted);font:inherit;padding:8px 0;cursor:pointer;margin-bottom:-1px}
+.apd .tab[aria-selected=true]{color:var(--color-fg);border-color:var(--color-fg);font-weight:600}
+.apd .tab:focus-visible,.apd .btn:focus-visible,.apd .pat:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.apd .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px}
+.apd .bar label{display:grid;gap:2px;font-size:var(--ui-font-size-caption);color:var(--color-fg-muted);min-width:0}
+.apd input,.apd textarea{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--ui-radius);padding:7px 10px;min-width:0;width:100%;box-sizing:border-box}
+.apd .btn{font:inherit;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--ui-radius);padding:7px 14px;cursor:pointer}
+.apd .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin-bottom:28px}
+.apd .num b{display:block;font-family:var(--font-serif);font-weight:400;font-size:36px;line-height:1.2}
+.apd .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.apd .stack{display:grid;gap:28px}
+.apd .pats{display:grid;margin-top:10px;border-top:1px solid var(--color-border-line)}
+.apd .pat{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--color-border-line);padding:14px 8px;cursor:pointer}
+.apd .pat[aria-pressed=true]{background:var(--color-panel)}
+.apd .pat .big{font-family:var(--font-serif);font-size:26px;line-height:1.2;white-space:nowrap}
+.apd .pat .st{font-size:var(--ui-font-size-caption);color:var(--color-fg-muted);display:block}
+.apd .brief{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--ui-radius);padding:20px;display:grid;gap:14px}
+.apd .brief ul{margin:4px 0 0;padding-left:20px}
+.apd .brief li{margin:3px 0}
+.apd .chart{position:relative;min-height:230px;margin-top:12px}
+.apd .chart svg{display:block;width:100%;overflow:visible}
+.apd .chart text{font-size:var(--ui-font-size-caption);fill:var(--ui-text-secondary);font-family:var(--font-sans)}
+.apd .tip{position:absolute;pointer-events:none;background:var(--ui-surface-popover);border:1px solid var(--ui-border);box-shadow:var(--ui-shadow-popover);border-radius:var(--ui-radius);padding:8px 10px;font-size:var(--ui-font-size-caption);max-width:230px;z-index:3}
+.apd .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--ui-font-size-caption);margin-top:6px}
+.apd .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.apd .c0{background:var(--k0)}.apd .c1{background:var(--k1)}.apd .c2{background:var(--k2)}
+.apd .scroll{overflow-x:auto}
+.apd table{border-collapse:collapse;width:100%;min-width:760px}
+.apd th{text-align:left;font-size:var(--ui-font-size-caption);color:var(--color-fg-muted);font-weight:500;padding:8px 12px 8px 0;border-bottom:1px solid var(--color-border-line);vertical-align:bottom}
+.apd td{padding:12px 12px 12px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.apd td.w{min-width:200px}
+.apd td.n{white-space:nowrap}
+.apd a{color:inherit;text-underline-offset:3px}
+.apd .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.apd .form label{display:grid;gap:2px;font-size:var(--ui-font-size-caption);color:var(--color-fg-muted)}
+.apd .full{grid-column:1/-1}
+.apd details{border-top:1px solid var(--color-border-line);padding-top:12px;margin-top:32px}
+.apd summary{cursor:pointer;font-weight:600}
+@media(max-width:800px){.apd .two{grid-template-columns:minmax(0,1fr)}.apd .pat{grid-template-columns:76px minmax(0,1fr)}}
+@media print{.apd section[hidden]{display:block!important}.apd .tabs,.apd .bar{display:none}}
+</style>
+<div class="apd" lang="hi">
+<h1 id="title">अदालत पैटर्न डेस्क</h1>
+<p class="lead"><span data-draw="lead">—</span></p>
+<p class="mut" id="caveat" style="margin-top:8px;max-width:80ch">यह ख़बरों और रिपोर्टों से जुटाई गई चुनिंदा सूची है, सभी मुक़दमों की नहीं। इसके अनुपात सुराग हैं, पूरे देश का औसत नहीं।</p>
+
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" data-to="pattern" aria-selected="true">पैटर्न</button>
+<button class="tab" role="tab" data-to="cases" aria-selected="false">मुक़दमे और नोटिस</button>
+<button class="tab" role="tab" data-to="supreme" aria-selected="false">सुप्रीम कोर्ट</button>
+<button class="tab" role="tab" data-to="caste" aria-selected="false">जातिगत न्याय</button>
+<button class="tab" role="tab" data-to="leads" aria-selected="false">मेरे सुराग</button>
+</div>
+
+<div class="bar" id="filters">
+<label>किसकी तरफ़ से<select class="dash-select" data-draw="fgroup" aria-label="किसकी तरफ़ से"></select></label>
+<label>रास्ता<select class="dash-select" data-draw="fpath" aria-label="रास्ता"></select></label>
+<label>किस पर<select class="dash-select" data-draw="ftype" aria-label="किस पर"></select></label>
+<button class="btn" id="reset">सब दिखाएँ</button>
+</div>
+
+<section id="pattern">
+<div class="nums">
+<div class="num"><b data-draw="k_total" data-source="kpi" data-field="total" data-row="0">—</b><span class="mut">मामले सूची में</span></div>
+<div class="num"><b data-draw="k_people" data-source="kpi" data-field="people" data-row="0">—</b><span class="mut">लोगों के नाम दर्ज</span></div>
+<div class="num"><b data-draw="k_court" data-source="kpi" data-field="court" data-row="0">—</b><span class="mut">मामले अदालत तक गए</span></div>
+<div class="num"><b data-draw="k_off" data-source="kpi" data-field="off" data-row="0">—</b><span class="mut">नोटिस, पुलिस या सरकार के रास्ते</span></div>
+</div>
+<div class="two">
+<div class="stack">
+<div><h2 id="h-pat">निकले हुए पैटर्न</h2><p class="mut">किसी पैटर्न को चुनें, उसका स्टोरी आइडिया साथ में बनेगा।</p>
+<div class="pats" data-draw="pats" data-source="patterns"></div></div>
+<div id="chart-years" data-embeddable><h2>साल के हिसाब से मामले</h2>
+<div class="key"><span><i class="c0"></i>अदालत</span><span><i class="c1"></i>कानूनी नोटिस</span><span><i class="c2"></i>पुलिस या सरकार</span></div>
+<div class="chart" data-draw="years" data-source="view"></div></div>
+</div>
+<div><h2 id="h-brief">स्टोरी आइडिया</h2><div class="brief" data-draw="brief" data-source="patterns view" style="margin-top:10px"></div></div>
+</div>
+</section>
+
+<section id="cases" hidden>
+<div class="bar"><label style="flex:1 1 260px">खोजें: नाम, जज, अदालत या शब्द<input id="q" type="search" placeholder="जैसे ठाकुरता या अहमदाबाद"></label></div>
+<div class="scroll"><table data-source="cases" data-row-key="id" id="case-table"><thead><tr>
+<th data-field="when">कब</th><th data-field="plaintiff">किसने</th><th data-field="target">किस पर</th><th data-field="court">कहाँ</th><th data-field="judge">जज</th><th data-field="said">क्या कहा गया या आदेश हुआ</th><th data-field="outcome">नतीजा</th><th data-field="exparte">एकतरफ़ा?</th><th data-field="evidence">सबूत का स्तर</th><th data-field="source">स्रोत</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+<p class="mut" data-draw="norows"></p>
+</section>
+
+<section id="supreme" hidden>
+<h2>सुप्रीम कोर्ट ने क्या कसौटी दी</h2>
+<p class="lead"><span data-draw="sclead">—</span></p>
+<p class="mut" style="margin:6px 0 16px">ये चुने हुए प्रमुख फ़ैसले हैं, पूरी सूची नहीं। गिनती को अदालत का औसत रुझान न मानें।</p>
+<div class="bar"><label>विषय<select class="dash-select" data-draw="farea" aria-label="विषय"></select></label></div>
+<div class="scroll"><table data-source="sc" data-row-key="id" id="sc-table"><thead><tr>
+<th data-field="when">कब</th><th data-field="case">मामला</th><th data-field="bench">जज</th><th data-field="holding">क्या कहा</th><th data-field="effect">असर</th><th data-field="question">इससे निकलता सवाल</th><th data-field="source">स्रोत</th></tr></thead><tbody data-draw="scrows"></tbody></table></div>
+</section>
+
+<section id="caste" hidden>
+<h2>सज़ाएँ बढ़ीं, पर लंबित केसों का ढेर भी बढ़ता गया</h2>
+<p class="lead">2020 से 2024 के बीच लंबित केस <b data-draw="g_pend" data-source="castecalc" data-field="pend" data-row="0">—</b> बढ़े और सज़ा वाले केस <b data-draw="g_conv" data-source="castecalc" data-field="conv" data-row="0">—</b>। 2024 में सज़ा वाले हर केस पर <b data-draw="g_ratio" data-source="castecalc" data-field="ratio" data-row="0">—</b> केस लंबित थे; 2020 में यह संख्या <b data-draw="g_ratio0" data-source="castecalc" data-field="ratio0" data-row="0">—</b> थी।</p>
+<div class="two" style="margin-top:24px">
+<div id="chart-pend" data-embeddable><h2>साल के अंत में अदालत में लंबित</h2><p class="mut">SC/ST एक्ट, अनुसूचित जातियों के मामले। 2021 और 2022 अनुमानित हैं।</p><div class="chart" data-draw="pend" data-source="years"></div></div>
+<div id="chart-conv" data-embeddable><h2>सज़ा वाले केस</h2><p class="mut">वही स्रोत, हर साल।</p><div class="chart" data-draw="conv" data-source="years"></div></div>
+</div>
+<div style="margin-top:32px" id="chart-states" data-embeddable>
+<h2>राज्य: गिनती और दर अलग कहानी बताती हैं</h2>
+<p class="mut">2023, अनुसूचित जातियों के ख़िलाफ़ सभी दर्ज अपराध। दर यानी प्रति एक लाख SC आबादी।</p>
+<div class="bar" style="margin:10px 0 0"><label>क्रम<select class="dash-select" id="metric" aria-label="क्रम"><option value="rate">दर</option><option value="cases">कुल मामले</option></select></label></div>
+<p style="margin-top:10px"><span data-draw="stlead">—</span></p>
+<div class="chart" data-draw="states" data-source="states"></div></div>
+<div class="brief" style="margin-top:28px"><h2 id="h-caste-idea">स्टोरी आइडिया: गाली घर में दी गई तो अपराध नहीं?</h2>
+<p>सुप्रीम कोर्ट के कई फ़ैसलों में केस इस बात पर टिका कि गाली "लोगों की नज़र में" दी गई थी या नहीं। अपने ज़िले में पिछले एक साल में बंद हुए SC/ST एक्ट के केस निकालें और देखें कि कितनों में यही वजह लिखी गई।</p>
+<ul><li>FIR में सटीक जातिसूचक शब्द और गवाहों के नाम थे या नहीं</li><li>ज़मानत की सुनवाई से पहले पीड़ित को सूचना मिली या नहीं</li><li>विशेष अदालत में कितने पद ख़ाली हैं और औसत केस कितने साल चलता है</li><li>राहत राशि कब मिली: FIR पर, चार्जशीट पर या कभी नहीं</li></ul></div>
+<p class="mut" style="margin-top:16px">छुआछूत, आरक्षण और जाति प्रमाणपत्र के मुक़दमों की अलग गिनती और राज्यवार लंबित केस अभी इसमें नहीं हैं।</p>
+</section>
+
+<section id="leads" hidden>
+<h2>अपना सुराग या नोटिस जोड़ें</h2>
+<p class="mut">कानूनी नोटिस किसी सरकारी डेटाबेस में नहीं मिलते। यहाँ जो लिखेंगे, वह सिर्फ़ इसी ब्राउज़र में रहेगा और ऊपर की गिनती में नहीं जुड़ेगा। ब्राउज़र का डेटा मिटाने पर यह भी मिट जाएगा।</p>
+<form id="leadform" class="form">
+<label>किसे मिला<input name="who" required></label><label>किसने भेजा<input name="from"></label><label>लॉ फ़र्म या अदालत<input name="via"></label><label>तारीख<input name="day" type="date"></label>
+<label class="full">नोटिस में क्या कहा गया<textarea name="said" rows="3"></textarea></label><label class="full">लिंक या सबूत<input name="link"></label>
+<div class="full"><button class="btn" type="submit">सहेजें</button> <span id="unsaved" hidden>सहेजा नहीं जा सका। दोबारा कोशिश करें।</span></div></form>
+<div data-draw="leadlist" data-source="myleads"></div>
+</section>
+
+<details id="notes"><summary>तरीक़ा, सीमाएँ और सावधानी</summary>
+<ul><li>हर मामले का स्रोत तालिका में है। "एक पक्ष का लेख" वाली जानकारी छापने से पहले दूसरे पक्ष और मूल दस्तावेज़ से मिलाएँ।</li>
+<li>पैटर्न तय नियमों से निकलते हैं। "आधार" बताता है कि पैटर्न कितने मामलों को देखकर निकला। आधार जितना छोटा, नतीजा उतना कच्चा।</li>
+<li>किसी मुक़दमे को "डराने वाला" नहीं कहा गया। अदालत जाना कंपनी का भी हक़ है, और कुछ अदालतों ने उसकी बात मानी है।</li>
+<li>जजों की गिनती या रैंकिंग जानबूझकर नहीं है, क्योंकि इतने कम मामलों से नतीजा भ्रामक होगा।</li>
+<li>डेटा 30 दिसंबर 2026 तक की खोज पर आधारित है और अपने आप अपडेट नहीं होता।</li></ul></details>
+<footer class="mut" style="margin-top:28px">परिकल्पना और निर्माण: <a href="https://github.com/racxyz" rel="author">राजन चौधरी</a></footer>
+</div>
+<script src="d3.min.js"></script><script src="runtime.js"></script><script src="app.js"></script></body></html>
