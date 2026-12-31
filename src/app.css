@@ -237,3 +237,15 @@ mark{background:var(--hl);color:#1b1a08;padding:.06em .12em;border-radius:2px;bo
 .sec{margin-top:44px}.idea.big .f{font-size:52px}.il{grid-template-columns:70px minmax(0,1fr)}.il .tk{grid-column:2;justify-content:flex-start;max-width:none}.il .tk i{height:14px;width:5px}.how2{grid-template-columns:minmax(0,1fr);gap:18px}.sheet2,[dir=rtl] .sheet2{padding:18px 16px 24px 50px}[dir=rtl] .sheet2{padding:18px 50px 24px 16px}.sheet2:before{inset-inline-start:36px}.pg b{inset-inline-start:-46px}.drop.big{padding:30px 18px}.qn{font-size:19px}}
 @media print{.rail,.top,.kin,.ai,.rdh .acts{display:none!important}.desk{display:block}.sheet2{display:none}.ang{break-inside:avoid}}
 [dir=rtl] .ptx[dir=ltr] small{margin-inline-start:54px}
+/* अपडेट की सूचना */
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;background:var(--paper);border:1px solid var(--line);border-inline-start:6px solid var(--green);border-radius:6px;padding:16px 18px;margin-bottom:18px}
+.upd[hidden]{display:none}
+.upd>div:first-child{flex:1 1 300px;min-width:0}
+.upd h2,.upn h2{font-size:21px;line-height:1.35}
+.upd ul{margin:6px 0}
+.upb{display:flex;flex-wrap:wrap;gap:8px}
+.upb .btn{margin-top:0}
+.upn{padding:4px 22px 24px}
+.upn ul{margin-top:12px}
+:root[data-theme=dark] .upd{border-inline-start-color:#58a27f}
+@media print{.upd{display:none!important}}

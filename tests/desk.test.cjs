@@ -39,3 +39,9 @@ test('Hindi translation checks preserve numbers and negation', () => {
   assert.ok(!mtOk('Pay 50 rupees', '500 रुपये दें', 'hi'));
   assert.ok(!mtOk('Do not publish', 'प्रकाशित करें', 'hi'));
 });
+test('the built app and the update notes name the same version', () => {
+  const fs = require('node:fs'), info = require('../version.json');
+  assert.ok(fs.readFileSync('app.js', 'utf8').includes('"' + info.version + '"'), 'run python3 src/build.py');
+  for (const code of ['hi', 'en']) assert.ok(info.notes[code].length, code);
+  assert.ok(!/__(VER|V|CORE)__/.test(fs.readFileSync('app.js', 'utf8') + fs.readFileSync('sw.js', 'utf8')));
+});
