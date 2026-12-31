@@ -1,12 +1,12 @@
 const V = 'apd-__V__', RT = 'apd-rt', CORE = __CORE__;
-self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(CORE))));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' }))))));
 self.addEventListener('message', (e) => { if (e.data === 'go') self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.indexOf('apd-') === 0 && x !== V && x !== RT).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 const put = (req, res) => { if (res.ok) { const c = res.clone(); caches.open(RT).then((k) => k.put(req, c)); } return res; };
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
   if (u.hostname === 'raw.githubusercontent.com') { const key = u.origin + u.pathname; e.respondWith(fetch(e.request).then((r) => put(key, r)).catch(() => caches.match(key).then((r) => r || Response.error()))); return; }
-  if (u.origin !== location.origin) return;
+  if (u.origin !== location.origin || /\/version\.json$/.test(u.pathname)) return;
   if (e.request.mode === 'navigate') { e.respondWith(caches.match('index.html', { cacheName: V }).then((r) => r || fetch(e.request))); return; }
   e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => put(e.request, x))));
 });

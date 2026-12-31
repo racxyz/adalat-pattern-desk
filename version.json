@@ -1,0 +1,7 @@
+{
+  "version": "2026.12.31",
+  "notes": {
+    "hi": ["नया वर्ज़न आने पर ऐप खुलते ही सूचना मिलेगी", "सूचना में लिखा होगा कि क्या बदला, और अपडेट एक टैप में होगा", "‘और’ में जाकर खुद भी अपडेट जाँच सकते हैं"],
+    "en": ["A notice appears as soon as you open the app when a new version is ready", "It says what changed and updates in one tap", "You can also check for updates yourself under More"]
+  }
+}

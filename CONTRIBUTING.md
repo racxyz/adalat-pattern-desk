@@ -21,6 +21,8 @@ node --test tests/desk.test.cjs
 git status --short
 ~~~
 
+To tell existing users about a change, raise `version` in version.json and write what changed under `notes` in Hindi and English, then rebuild. Installed copies show those lines with an update button as soon as they open.
+
 Edit source files first. The build regenerates the app bundle, styles in index.html, language files, desk data and service worker. Review generated changes before committing. The verification test uses a temporary Linux directory and synthetic issue events.
 
 - For translations, start with [lang.py](src/lang.py), [lang2.py](src/lang2.py) and [angles.py](src/angles.py). Preserve placeholders and check right-to-left layout for Urdu.
