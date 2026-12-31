@@ -1,71 +1,62 @@
-# अदालत पैटर्न डेस्क
+<div align="center">
+  <img src="icons/192.png" width="72" alt="">
+  <h1>Adalat Pattern Desk</h1>
+  <p><strong>अदालत पैटर्न डेस्क</strong> · A reporting tool for Indian courts</p>
+  <p><a href="https://racxyz.github.io/adalat-pattern-desk/?lang=en"><b>Open in English</b></a> &nbsp; · &nbsp; <a href="https://racxyz.github.io/adalat-pattern-desk/?lang=hi"><b>हिंदी में खोलें</b></a> &nbsp; · &nbsp; <a href="README.hi.md">हिंदी गाइड</a> &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/racxyz/adalat-pattern-desk/live/rss.xml">RSS</a></p>
+</div>
 
-अदालतों, कानूनी नोटिसों और जातिगत न्याय के आँकड़ों में छिपे पैटर्न खोजने का पत्रकारों का औज़ार।
+Read a court order, find the passage behind a reporting lead and compare it with other cases. Journalists and researchers anywhere can use the desk in a browser without signing in. Its court coverage and legal references focus on **India**.
 
-**परिकल्पना और निर्माण:** [राजन चौधरी](https://github.com/racxyz)
-**खोलें:** https://racxyz.github.io/adalat-pattern-desk/
+[![English dashboard with a fictional court order and a link to try the sample](docs/dashboard.jpg)](https://racxyz.github.io/adalat-pattern-desk/?lang=en)
 
-## इसमें क्या है
+## Try a three-page order
 
-- **आदेश पढ़ें:** आदेश की PDF, स्कैन, फ़ोटो या पाठ से स्टोरी के एंगल, जुड़े अनुच्छेद और सवाल, पन्ना नंबर के साथ, 14 भाषाओं में। सब ब्राउज़र में ही होता है, फ़ाइल कहीं नहीं भेजी जाती। नियम `tools/rules.json` में, पाठ `src/angles.py` में।
-- **अदालतें:** ताज़ा ख़बरें, सुप्रीम कोर्ट के फ़ैसले PDF के साथ, हाई कोर्टों के आदेश CNR के साथ; 25 हाई कोर्टों की साइटें
-- **आज:** सबसे मज़बूत पैटर्न, स्टोरी आइडिया, ताज़ा ख़बरें और हाई कोर्ट पर नज़र
-- **मुक़दमे:** खोज, फ़िल्टर और हर केस की तारीखवार कहानी
-- **पैटर्न:** जज, राज्य, अप्रत्याशित मामले, क़ानून, आमने-सामने तालिका, रिश्तों का जाल, समयरेखा
-- **न्याय:** जाति, आरक्षण और SC/ST एक्ट के सुराग, समय-सीमा जाँच, SC/ST एक्ट के आँकड़े, राज्य और सुप्रीम कोर्ट के फ़ैसले
-- **मेरी फ़ाइल:** शोध की फ़ाइलें, बैकअप, चुने हुए केस, नोट, अपने नोटिस, RTI का मसौदा (सब सिर्फ़ आपके ब्राउज़र में)
+1. [Open the desk](https://racxyz.github.io/adalat-pattern-desk/?lang=en) and choose **No PDF? Try a sample order**. The example is fictional.
+2. Open **Order made without hearing the other side**. Compare the highlighted phrase on page 1 with the original passage.
+3. Ask what reason the judge recorded and when the other side will be heard. Choose **Add to research** to keep the lead in your browser.
 
-- **सूचनाएँ:** घंटी में विषय और शब्द चुनें। चुनाव सिर्फ़ आपके ब्राउज़र में रहता है। RSS: `https://raw.githubusercontent.com/racxyz/adalat-pattern-desk/live/rss.xml`
-- **गाइड:** https://racxyz.github.io/adalat-pattern-desk/#/guide
+![The sample reader pairs a question with its page number, the matched text and a relevant constitutional provision](docs/reader.jpg)
 
-14 भाषाओं में मेनू और बटन, इंस्टॉल होने वाला ऐप (PWA), ऑफ़लाइन भी चलता है।
+## Where to start
 
-## अपने आप अपडेट
+| Reporting question | Open | What to check |
+| --- | --- | --- |
+| What changed in court today? | [Courts](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/courts) | Follow a Supreme Court judgment link or use the High Court case number to check the record. |
+| Which words in an order deserve a second look? | [Read an order](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/read) | Use a PDF, scan, photo or pasted text. Compare the extract with the page image. |
+| Have similar notices appeared before? | [Cases](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/cases) · [Patterns](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/explore) | Compare timelines, parties, courts and outcomes. Check how the cases were selected. |
+| Where can I investigate caste and access to justice? | [Justice](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/justice) | Review leads on reservation and the SC/ST Act alongside the underlying sources. |
+| How do I keep my notes? | [My file](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/file) | Save cases, draft a Right to Information request and export a backup before clearing browser data. |
 
-`.github/workflows/update.yml` हर आधे घंटे में चलने को तय है (GitHub कभी-कभी देर करता है) और नतीजा `live` ब्रांच में रखता है।
+## Choose a language
 
-- **ख़बरें** (`tools/update.mjs`): समाचार साइटों की RSS से शीर्षक, लिंक और तारीख। **इनकी जाँच नहीं होती और ये पैटर्न में नहीं गिनी जातीं।**
-- **सुप्रीम कोर्ट के फ़ैसले**: [Indian Supreme Court Judgments](https://github.com/vanga/indian-supreme-court-judgments) डेटासेट (CC-BY-4.0) से, PDF के लिंक के साथ। जाति, आरक्षण, मानहानि और प्रेस का निशान फ़ैसले के पाठ से लगता है।
-- अदालतों की अपनी वेबसाइटें और Indian Kanoon मशीन से आने वाले अनुरोध नहीं मानते, इसलिए उन्हें अपने आप नहीं खोला जाता। ऐप उनके सीधे लिंक देता है।
-- **हाई कोर्ट आँकड़े** (`tools/courts.py`): [Indian High Court Judgments](https://registry.opendata.aws/indian-high-court-judgments/) डेटासेट (Dattam Labs, CC-BY-4.0) से हर पाँच-छह घंटे में। निजता के लिए केस का शीर्षक नहीं रखा जाता।
+[हिन्दी](https://racxyz.github.io/adalat-pattern-desk/?lang=hi) · [English](https://racxyz.github.io/adalat-pattern-desk/?lang=en) · [বাংলা](https://racxyz.github.io/adalat-pattern-desk/?lang=bn) · [मराठी](https://racxyz.github.io/adalat-pattern-desk/?lang=mr) · [తెలుగు](https://racxyz.github.io/adalat-pattern-desk/?lang=te) · [தமிழ்](https://racxyz.github.io/adalat-pattern-desk/?lang=ta) · [ગુજરાતી](https://racxyz.github.io/adalat-pattern-desk/?lang=gu) · [اردو](https://racxyz.github.io/adalat-pattern-desk/?lang=ur) · [ಕನ್ನಡ](https://racxyz.github.io/adalat-pattern-desk/?lang=kn) · [ଓଡ଼ିଆ](https://racxyz.github.io/adalat-pattern-desk/?lang=or) · [മലയാളം](https://racxyz.github.io/adalat-pattern-desk/?lang=ml) · [ਪੰਜਾਬੀ](https://racxyz.github.io/adalat-pattern-desk/?lang=pa) · [অসমীয়া](https://racxyz.github.io/adalat-pattern-desk/?lang=as) · [नेपाली](https://racxyz.github.io/adalat-pattern-desk/?lang=ne)
 
-कंपनियाँ और स्रोत `tools/watch.json` में बदलें।
+The menus and reporting prompts support 14 languages. Some sections use Hindi or English. Full-text translation has narrower coverage and may require an initial model download. If an older installation opens in the previous language, use the language selector in the top bar.
 
-## मामला जाँचना और जोड़ना
+## Before you publish
 
-1. ताज़ा ख़बर पर **जाँचें** दबाएँ, या "मेरी फ़ाइल" में **नया मामला**।
-2. फ़ॉर्म भरें। मूल आदेश/नोटिस की प्रति देखी हो, या दो अलग संस्थानों के लिंक हों, तभी मामला आगे जाता है।
-3. **GitHub पर भेजें** दबाएँ और GitHub के पन्ने पर हरा बटन दबाएँ।
+- **Check the original.** A rule match suggests a question. Confirm the text, date, later orders and each party’s response. A count by judge or state cannot establish bias.
+- **Check the sample.** RSS headlines are unverified and excluded from case patterns. The selected cases do not represent every Indian court proceeding. Pending figures for 2021 and 2022 are estimates.
+- **Protect sources.** The built-in order reader processes files on your device. Live feeds and model downloads use the network. Public GitHub issues can expose everything you submit. Keep protected identities, private orders and unpublished notes out of issues and external translation services.
 
-- repo के मालिक का भेजा मामला अपने आप जुड़ता है।
-- किसी और का भेजा मामला सुझाव रहता है। मालिक उस Issue पर `approved` लेबल लगाए, तभी जुड़ता है।
-- सुधार और हटाने के बटन हर मामले में नीचे हैं और यही रास्ता अपनाते हैं।
+[Sources and methodology](docs/methodology.md) · [Correction process](CONTRIBUTING.md#correct-a-case) · [Private reporting](SECURITY.md)
 
-Issue सबको दिखते हैं। **गोपनीय स्रोत, पीड़ित की पहचान या निजी जानकारी वहाँ न लिखें।**
+## Run locally
 
-जाँचे हुए मामले `verified` ब्रांच की `verified.json` में रहते हैं और हर बदलाव का इतिहास वहीं दर्ज होता है। नियम `tools/verify.mjs` में हैं।
+The repository includes the built web app. With Git and Python 3 installed, run these commands from a terminal.
 
-## कोड बदलना
+~~~sh
+git clone --depth 1 https://github.com/racxyz/adalat-pattern-desk.git
+cd adalat-pattern-desk
+python3 -m http.server 8000 --bind 127.0.0.1
+~~~
 
-```
-npm install esbuild
-python3 src/build.py
-node tools/verify.test.mjs
-```
+Open [the local English desk](http://127.0.0.1:8000/?lang=en). On Windows, use `py -3` in place of `python3`. The checkout includes OCR and translation assets. Live updates require connectivity.
 
-## सीमाएँ
+[Rebuild and test](CONTRIBUTING.md#build-and-test) · [Adapt for another jurisdiction](CONTRIBUTING.md#adapt-the-desk) · [Read the in-app guide](https://racxyz.github.io/adalat-pattern-desk/?lang=en#/guide)
 
-- मामलों की सूची रिपोर्टों से चुनी गई है, सभी मुक़दमों की नहीं। अनुपात देश का औसत नहीं हैं।
-- 2021 और 2022 के लंबित केस अनुमानित हैं।
-- छापने से पहले मूल आदेश, ताज़ा स्थिति और सभी पक्षों का जवाब जाँचें।
-- ग़लती मिले तो [यहाँ बताएँ](https://github.com/racxyz/adalat-pattern-desk/issues/new)।
+## Credits and license
 
-फ़ॉन्ट: Anek, Tiro और Noto Naskh Arabic (SIL Open Font License, `fonts/` में)।
+Created and maintained by [Rajan Chaudhary](https://github.com/racxyz), journalist and author.
 
-लाल बत्ती तभी जलती है जब पिछली सफल जाँच ढाई घंटे के भीतर हुई हो। जज और राज्य वाले आँकड़े सवाल की शुरुआत हैं, पक्षपात का सबूत नहीं।
-
-## बाहरी औज़ार
-
-`vendor/pdf`: [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0)। `vendor/ocr`: [Tesseract.js](https://github.com/naptha/tesseract.js) और उसका भाषा डेटा (Apache-2.0)। `vendor/mt`: [bergamot-translator](https://github.com/browsermt/bergamot-translator) इंजन और Mozilla के [Firefox Translations](https://github.com/mozilla/firefox-translations-models) मॉडल (MPL-2.0), gzip करके रखे गए, सामग्री में कोई बदलाव नहीं।
-
-आदेश का अनुवाद पूरी तरह उपयोगकर्ता के डिवाइस पर होता है। अनुवाद में संख्या, रक़म या "नहीं" मूल से न मिले तो वह पंक्ति मूल भाषा में ही रहती है (`src/mt.js`)।
+The [MIT License](LICENSE) covers the original application code, scripts, tests and documentation text. Keep its copyright and permission notice when redistributing them. External libraries, models, fonts, court documents, datasets, news content, images and branding are outside this grant. See [source credits and licenses](docs/methodology.md#credits).
